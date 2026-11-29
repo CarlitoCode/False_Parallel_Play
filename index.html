@@ -12,7 +12,8 @@
 <!-- The game, from the start (the owner, 17 Nov 2026: "The game should open with the elevator ride"): the ride up with Kang's
      brief and the kit, then Room 1 (its puzzles, guide, painted views, luxurious lobby, longer hall and The Watcher), full screen.
      The final build (node tools/build.js --final, pages.json "game") compiles this page into dist/; it also builds the
-     playtest review page mockups/room1-full.html. First a playtest page, 13 Nov 2026. -->
+     playtest review page mockups/room1-full.html. First a playtest page, 13 Nov 2026. Since 28 Nov 2026 it carries the approved
+     review pages too (UI Scale and Mix, Room 1 Review, Polish Review), switched on by core/features.js. -->
 <style>
 /* False Parallel ui · theme
    Shared look for every room: tokens, HUD, stage and views, overlays, sheets, hints, tray, scanner lens. */
@@ -1048,6 +1049,195 @@ html,body{height:100%;overflow:hidden;background:#000}
 .lscan-t{text-shadow:0 0 10px rgba(97,227,255,.6)}
 @keyframes holoSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.lscan-rg,.lift .lmsg.ringing .ldot{animation:none}}
+
+/* False Parallel · UI scale (review module, 26 Nov 2026; audit V1). With html.ui-scaled (ui/ui-scale.js), every piece of
+   the interface is drawn at --u times its laptop size: its text, padding, borders and offsets together, so its layout
+   stays exactly as designed. Sizes given as a share of the stage (%, cqw) are not multiplied, so nothing outgrows the
+   screen. Scenes, the skyline and in-world signs are not listed: they already scale with the stage. */
+html.ui-scaled :is(
+  .hud, .tray, .back, .close-back, .pan-btn, .caption, .hint, .kang-nudge, .sndcap,
+  .lmsg, .lskip, .lcard,
+  .sheet > .card,
+  .cnp, .vf-back, .vf-top, #lens
+){zoom:var(--u)}
+
+/* False Parallel scene · penthouse / Room 1: four fixes from the owner's play (review, 27 Nov 2026; room1-fixes.js) */
+/* the seal's release (html.fx-seal): a flash at the core, a ring of light running out, the rings seating, OPEN in green */
+.seal .fx-wave{fill:none;stroke:rgb(190,240,255);stroke-width:3;opacity:0;filter:drop-shadow(0 0 3px rgb(120,214,255)) drop-shadow(0 0 8px rgba(120,214,255,.8));transform-box:fill-box;transform-origin:center;pointer-events:none}
+html.fx-seal .elight.fx-release .seal .fx-wave{animation:fxWave 1.3s cubic-bezier(.25,.6,.35,1) .05s both}
+html.fx-seal .elight.fx-release .seal .core{animation:fxCore 1.2s ease-out both}
+html.fx-seal .elight.fx-release .seal svg{animation:fxSeat .5s cubic-bezier(.3,1.6,.5,1) both}
+html.fx-seal .elight.fx-release .seal .metal{animation:fxMetal 1.4s ease-out both}
+html.fx-seal .elight.fx-release .seal .coremark{color:rgb(150,228,255);filter:drop-shadow(0 0 4px rgb(120,214,255))}
+html.fx-seal .elight.svc.fx-release .door-lbl{color:rgb(99,242,169);text-shadow:0 0 8px rgba(99,242,169,.75);transition:color .3s .35s,text-shadow .3s .35s}
+html.fx-seal .elight.svc.fx-release .tcover{box-shadow:inset 0 0 0 1px rgba(99,242,169,.45),0 0 18px rgba(99,242,169,.18);transition:transform .35s cubic-bezier(.3,1.5,.5,1),box-shadow .4s .3s}
+html.fx-seal .elight.svc.fx-release .tcover.fx-rock{animation:fxRock .9s ease-in-out}
+@keyframes fxWave{0%{opacity:1;transform:scale(1)}55%{opacity:.85}100%{opacity:0;transform:scale(7)}}
+@keyframes fxCore{0%{filter:none}12%{filter:brightness(6) drop-shadow(0 0 14px rgb(190,240,255)) drop-shadow(0 0 30px rgb(120,214,255))}100%{filter:brightness(1.4) drop-shadow(0 0 4px rgb(120,214,255))}}
+@keyframes fxSeat{0%{transform:scale(1)}35%{transform:scale(.955)}100%{transform:scale(1)}}
+@keyframes fxMetal{0%,8%{stroke:rgb(190,236,255)}100%{stroke:#8d96a5}}
+@keyframes fxRock{0%,100%{transform:translateX(3.5%)}45%{transform:translateX(11%)}}
+@media (prefers-reduced-motion:reduce){html.fx-seal .elight.fx-release .seal *,html.fx-seal .elight.fx-release .seal svg{animation:none!important}}
+/* the stairs door's close-up: the emergency light behind the door, where its light comes through the vision panel
+   (plates.js paints that glow at 78% across the door and 15% down) */
+.fx-stairs-read{position:absolute;left:78%;top:15%;width:6px;height:6px;margin:-3px 0 0 -3px;pointer-events:none}
+
+/* False Parallel scene · penthouse / Room 1: the puzzle review's second pass (review, 27 Nov 2026; room1-puzzles2.js). All of it
+   under html.p2, so nothing changes until the module is on. */
+/* the panel over the lock's cradle: it drops open when the pin releases it */
+.p2-panel{display:none}
+html.p2 #port{position:relative}
+html.p2 .p2-panel{display:flex;align-items:center;justify-content:center;position:absolute;inset:-1cqw;z-index:6;border-radius:1.6cqw;cursor:default;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px),linear-gradient(180deg,#4b5362,#2a3039);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 1px 3px rgba(0,0,0,.6);transform-origin:bottom center;transition:transform .7s cubic-bezier(.5,0,.6,1.35),opacity .5s .3s}
+.p2-panel span{font-family:var(--f-display);font-size:3.4cqw;letter-spacing:.35em;color:rgba(190,200,215,.45)}
+.p2-panel i{position:absolute;left:6%;right:6%;bottom:12%;height:1px;background:rgba(0,0,0,.5);box-shadow:0 1px 0 rgba(255,255,255,.12)}
+.p2-panel.dropped{transform:perspective(500px) rotateX(-98deg);opacity:0;pointer-events:none}
+.p2-panel.nope{animation:p2jig .35s}
+@keyframes p2jig{25%{transform:translateY(-1.2%)}50%{transform:translateY(.6%)}75%{transform:translateY(-.4%)}}
+/* covers that spring when let go */
+html.p2 .lock .cover{transition:transform .55s cubic-bezier(.25,1.45,.45,1)}
+html.p2 .svc .tcover{transition:transform .55s cubic-bezier(.25,1.4,.45,1)}
+/* the bar: pressed in under the hand, springing back */
+html.p2 .stairs .bar{transition:transform .4s cubic-bezier(.3,1.7,.5,1),box-shadow .4s}
+html.p2 .stairs .bar.p2-pressing{transition:none;transform:translateY(calc(var(--press,0)*1.4cqw)) scaleY(calc(1 - var(--press,0)*.2));box-shadow:0 calc((1 - var(--press,0))*1.2cqw) calc((1 - var(--press,0))*2cqw) rgba(0,0,0,.55)}
+/* the cradle's dial: knurled, it turns with the hand */
+html.p2 #hold::before{content:"";position:absolute;inset:-16%;border-radius:50%;pointer-events:none;transform:rotate(var(--wr,0deg));
+  background:repeating-conic-gradient(rgba(255,214,140,.55) 0 3deg,transparent 3deg 15deg);
+  -webkit-mask:radial-gradient(circle,transparent 60%,#000 62%,#000 98%,transparent 100%);mask:radial-gradient(circle,transparent 60%,#000 62%,#000 98%,transparent 100%)}
+@media (prefers-reduced-motion:reduce){html.p2 .p2-panel,html.p2 .lock .cover,html.p2 .svc .tcover,html.p2 .stairs .bar{transition-duration:.01s}.p2-panel.nope{animation:none}}
+/* key 8's two prints: every key's number stays on top of its heat, outlined, so a warm key still says which it is */
+html.p2 .key .heat{z-index:1}
+html.p2 .key .digit{z-index:3}
+html.p2 .stage.looking .key .digit{text-shadow:0 0 2px #000,0 0 3px #000,0 0 6px rgba(0,0,0,.8)}
+/* ---------- the lock (28 Nov 2026): it sits flush on Seo-a's door; the view tilts to look up at its underside ----------
+   (html.p2u, set with html.p2; it replaced a lock that turned on its mount.) The door is a plane just behind the lock, so the two tilt together and it reads as your view
+   moving, not the lock. The tilt pivots near the lock's lower edge and comes in closer as it goes, so the underside is big
+   enough to work on. */
+html.p2.p2u #v-lock .lock{transform-origin:50% 92%;transform:perspective(1500px) translateY(calc(var(--t,0)*-30%)) scale(calc(1 + var(--t,0)*.42)) rotateX(var(--rx,0deg));
+  transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.1,.4,1);cursor:grab;outline:none}
+html.p2.p2u #v-lock .lock.p2-turning{transition:none;cursor:grabbing}
+.p2-door,.p2-under,.p2-xray{display:none}
+/* the door: a sibling painted before the lock, the lock's own size and place, tilting with the same transform. It sits outside
+   the lock's 3D space on purpose (28 Nov 2026: in Safari a plane set back in depth inside the lock could paint over its face) */
+html.p2.p2u .p2-door{display:block;position:absolute;z-index:0;left:50%;top:50%;--lh:min(88cqh,640px,210cqw);width:calc(var(--lh)*.42);height:var(--lh);
+  margin:calc(var(--lh)*-.5) 0 0 calc(var(--lh)*-.21);pointer-events:none;
+  transform-origin:50% 92%;transform:perspective(1500px) translateY(calc(var(--t,0)*-30%)) scale(calc(1 + var(--t,0)*.42)) rotateX(var(--rx,0deg));transition:transform .7s cubic-bezier(.3,1.1,.4,1)}
+html.p2.p2u .p2-door.p2-turning{transition:none}
+html.pol-closeups.p2.p2u .p2-door{--lh:min(92cqh,720px,210cqw)}
+html.p2.p2u .p2-door::before{content:"";position:absolute;inset:-520% -190% -80% -320%;
+  background:linear-gradient(90deg,transparent 0 71.7%,#040508 71.7% 72.3%,rgba(255,226,170,.06) 72.3% 72.5%,rgba(10,13,18,.92) 72.5%),   /* Seo-a's door ends just past the lock: a gap, then the frame (the bolt crosses it) */
+    radial-gradient(ellipse 30% 40% at 30% 40%,rgba(255,206,150,.07),transparent 70%),radial-gradient(ellipse 30% 40% at 72% 30%,rgba(214,240,255,.07),transparent 70%),
+    linear-gradient(180deg,#05070a 0%,rgba(5,7,10,0) 55%),var(--brush,none),linear-gradient(180deg,#0e1117 0%,#171c25 62%,#10141b 85%,#0b0e13)}
+@media (max-height:560px){html.p2.p2u #v-lock .lock,html.p2.p2u .p2-door{transform:perspective(1500px) translateY(calc(var(--t,0)*-44%)) scale(calc(1 + var(--t,0)*.85)) rotateX(var(--rx,0deg))}}   /* (small screens come in closer, so the underside is big enough for a thumb) */
+/* the underside: matte graphite, no screws; it faces down until you look under it */
+html.p2.p2u .p2-under{display:block;position:absolute;left:1%;right:1%;top:100%;height:calc(var(--lh)*.1);transform-origin:top center;transform:rotateX(-90deg);
+  backface-visibility:hidden;overflow:hidden;border-radius:0 0 1.2cqw 1.2cqw;
+  background:radial-gradient(ellipse 60% 120% at 50% 0%,rgba(214,240,255,calc(.04 + var(--t,0)*.08)),transparent 70%),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),linear-gradient(180deg,#2a303b,#1a1e26 70%,#13161c);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.6)}
+/* the worn arc: polished where thumbs have slid the cover, catching the light as the view tilts */
+.p2-arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.p2-arc path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.p2-arc .w{stroke:rgba(205,218,236,calc(.04 + var(--t,0)*.2));stroke-width:9px}
+.p2-arc .s{stroke:rgba(235,244,255,calc(var(--t,0)*.5));stroke-width:2px;stroke-dasharray:14 120;animation:p2glint 3.2s ease-in-out infinite}
+@keyframes p2glint{0%{stroke-dashoffset:140}60%,100%{stroke-dashoffset:-10}}
+/* the cover: flush, the same finish as the rest, only a hairline seam and a shallow thumb dip at its leading edge */
+.p2-ucover{position:absolute;left:5%;width:30%;top:27%;height:50%;border-radius:1.4cqw;cursor:grab;touch-action:none;z-index:2;outline:none;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),linear-gradient(180deg,#2c323d,#1b1f27);
+  box-shadow:0 0 0 1px rgba(0,0,0,.55),0 0 0 1.6px rgba(255,255,255,.05);transition:transform .55s cubic-bezier(.25,1.4,.45,1)}
+.p2-ucover.p2-dragging{transition:none;cursor:grabbing}
+.p2-ucover.open{cursor:default;transition-duration:.45s}
+.p2-ucover i{position:absolute;right:10%;top:22%;bottom:22%;width:14%;border-radius:50%;background:radial-gradient(ellipse at 40% 40%,rgba(0,0,0,.35),rgba(255,255,255,.04) 70%,transparent 72%)}
+.p2-ucover:focus-visible{box-shadow:0 0 0 2px rgba(120,214,255,.8)}
+/* behind it, the steel pin: the one part that works without power */
+.p2-uwell{position:absolute;left:8%;width:24%;top:22%;height:60%;border-radius:1.2cqw;background:radial-gradient(circle,#07090c 30%,#12151a);box-shadow:inset 0 2px 5px rgba(0,0,0,.9);display:grid;place-items:center}
+.p2-upin{height:62%;aspect-ratio:1;border-radius:50%;cursor:pointer;touch-action:none;outline:none;background:radial-gradient(circle at 38% 32%,#e9edf2,#9aa3b0 45%,#4b525e 80%);
+  box-shadow:0 0 0 2px #2a2f38,0 0 0 3.5px rgba(0,0,0,.6),0 2px 3px rgba(0,0,0,.7);transition:transform .15s,box-shadow .15s}
+.p2-upin.pressing,.p2-upin.in{transform:scale(.8);box-shadow:0 0 0 2px #2a2f38,inset 0 2px 4px rgba(0,0,0,.6)}
+.p2-upin.in{filter:saturate(.4) brightness(.7)}
+.p2-upin:focus-visible{box-shadow:0 0 0 2px rgba(120,214,255,.8)}
+/* the unlock: the Canopy, linked through the cradle, draws the lock's insides in its line style; the motor draws the bolt back */
+html.p2.p2u .p2-xray{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:8;opacity:0;transition:opacity .5s}
+html.p2.p2u .lock.p2-xr .p2-xray{opacity:1}
+html.p2.p2u .lock .lock-in{transition:filter .5s}
+html.p2.p2u .lock.p2-xr .lock-in{filter:brightness(.35) saturate(.5)}
+.p2-xray *{fill:none;stroke:rgba(120,214,255,.9);stroke-width:.26;vector-effect:none}
+.p2-xray .hb{stroke-dasharray:1.6 1.2;stroke:rgba(120,214,255,.45)}
+.p2-xray .de{stroke:rgba(120,214,255,.35);stroke-dasharray:1 1}
+.p2-xray .bt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+.p2-xray .bt rect{fill:rgba(120,214,255,.16)}
+.p2-xray.drawn .bt{transform:translateX(-17px)}
+.p2-xray .mo{transform-box:fill-box;transform-origin:center}
+.p2-xray.drawn .mo{animation:p2spin .8s cubic-bezier(.5,0,.3,1)}
+@keyframes p2spin{to{transform:rotate(-300deg)}}
+.p2-xray text{fill:rgba(120,214,255,.95);stroke:none;font:500 1.75px 'Azeret Mono',ui-monospace,monospace;letter-spacing:.08em}
+.p2-xray .st{fill:#fff}
+@media (prefers-reduced-motion:reduce){html.p2.p2u #v-lock .lock,html.p2.p2u .p2-door,.p2-ucover,.p2-xray .bt{transition-duration:.01s}.p2-arc .s,.p2-xray.drawn .mo{animation:none}}
+
+/* False Parallel scene · penthouse / Room 1: the audit's remaining visual work (review, 27 Nov 2026; polish.js). Each part under
+   its own html.pol-<part>, so nothing changes until it is on. */
+.pol-bloom{position:absolute;pointer-events:none;mix-blend-mode:screen;opacity:.75;z-index:1}
+
+/* closeups: the service box and the stairs door larger; each object lit at its edge by the hall and sitting on the wall */
+html.pol-closeups #v-light .elight{width:min(96cqmin,760px)}
+html.pol-closeups .stairs{width:min(74cqw,94cqh*.62,620px)}
+html.pol-closeups .lock{--lh:min(92cqh,720px,210cqw)}
+html.pol-closeups #v-lock .lock,html.pol-closeups .stairs{box-shadow:0 2.5cqh 5cqh -1cqh rgba(0,0,0,.75),0 .6cqh 1.2cqh rgba(0,0,0,.55),inset 1.5px 0 0 rgba(255,214,160,.28),inset 0 1.5px 0 rgba(255,226,190,.22)}
+html.pol-closeups #v-light .svcbox{box-shadow:0 0 0 .5cqw #12161d,inset 0 1px 0 rgba(214,240,255,.5),inset 1.5px 0 0 rgba(214,240,255,.25),0 3cqw 7cqw rgba(0,0,0,.7),0 .8cqw 1.6cqw rgba(0,0,0,.55)}
+html.pol-closeups .view.closeup::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 55% at 50% 48%,transparent 55%,rgba(0,0,0,.45) 100%)}
+
+/* cards: the door log and the end card as the Canopy's glass */
+html.pol-cards #doorLog,html.pol-cards #endCard{background:radial-gradient(ellipse at 50% 40%,rgba(6,14,24,.72),rgba(2,4,8,.92));backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2)}
+html.pol-cards #doorLog .card,html.pol-cards #endCard .card{position:relative;padding:30px 32px 28px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(18,30,44,.62),rgba(8,14,22,.72));box-shadow:inset 0 0 0 1px rgba(97,227,255,.22),inset 0 1px 0 rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.6);
+  animation:polCardIn .6s cubic-bezier(.2,.8,.2,1) both}
+html.pol-cards #doorLog .card::before,html.pol-cards #endCard .card::before{content:"";position:absolute;inset:6px;border-radius:10px;pointer-events:none;border:1px solid rgba(var(--pu),.55);
+  -webkit-mask:linear-gradient(#000,#000) top left/22px 22px no-repeat,linear-gradient(#000,#000) bottom right/22px 22px no-repeat;mask:linear-gradient(#000,#000) top left/22px 22px no-repeat,linear-gradient(#000,#000) bottom right/22px 22px no-repeat}
+html.pol-cards #doorLog .card::after,html.pol-cards #endCard .card::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;opacity:.35;
+  background:repeating-linear-gradient(0deg,rgba(97,227,255,.05) 0 1px,transparent 1px 3px)}
+@keyframes polCardIn{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(4px)}}
+html.pol-cards .dl-row{gap:14px}
+html.pol-cards .dl-slot{border:0!important;background:rgba(97,227,255,.05);box-shadow:inset 0 0 0 1px rgba(97,227,255,.3),inset 0 0 18px rgba(97,227,255,.08);border-radius:8px;min-height:44px;transition:box-shadow .25s,background .25s}
+html.pol-cards .dl-slot.over{background:rgba(97,227,255,.12);box-shadow:inset 0 0 0 1px rgba(97,227,255,.8),0 0 18px rgba(97,227,255,.35)}
+html.pol-cards .dl-slot.ok{background:rgba(var(--pu),.08);box-shadow:inset 0 0 0 1px rgba(var(--pu),.7),0 0 14px rgba(var(--pu),.2)}
+html.pol-cards .dl-slot.pol-snap{animation:polSnap .55s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes polSnap{0%{transform:scale(1.04);box-shadow:inset 0 0 0 1px rgba(var(--pu),1),0 0 40px rgba(var(--pu),.7)}100%{transform:scale(1)}}
+html.pol-cards .dl-tile{border-radius:8px;background:linear-gradient(180deg,rgba(30,44,60,.8),rgba(16,24,34,.8));box-shadow:inset 0 0 0 1px rgba(200,225,255,.22),0 4px 14px rgba(0,0,0,.35);transition:transform .15s,box-shadow .2s}
+html.pol-cards .dl-tile:hover,html.pol-cards .dl-tile[aria-pressed="true"]{transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgba(97,227,255,.7),0 0 16px rgba(97,227,255,.3)}
+html.pol-cards #endCard .title{animation:polRise .9s .15s cubic-bezier(.2,.8,.2,1) both;text-shadow:0 0 30px rgba(var(--pu),.25)}
+html.pol-cards #endCard .stats{animation:polRise .7s .45s both}
+html.pol-cards #endCard .msg{animation:polRise .7s .75s both}
+html.pol-cards #endCard .btn-primary{animation:polRise .6s 1.05s both}
+@keyframes polRise{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){html.pol-cards #doorLog .card,html.pol-cards #endCard .card,html.pol-cards #endCard *{animation:none!important}}
+
+/* title: key art behind, the logo, the game's buttons hidden until you begin */
+.pol-keyart{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+html.pol-title #intro{place-items:end start;padding:0 0 clamp(28px,9vh,110px) clamp(24px,7vw,120px);background:#05040a;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.pol-title #intro::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(4,3,9,.86),rgba(4,3,9,.35) 45%,rgba(4,3,9,0) 70%),linear-gradient(0deg,rgba(4,3,9,.7),rgba(4,3,9,0) 40%)}
+html.pol-title #intro .card{position:relative;z-index:2;width:min(560px,100%);gap:16px}
+html.pol-title #intro .eyebrow{display:none}
+html.pol-title #intro .title{font-size:clamp(40px,7vw,96px);letter-spacing:.06em;line-height:.95;margin-top:-4px;text-shadow:0 6px 40px rgba(0,0,0,.7)}
+.pol-logo{display:flex;flex-direction:column;gap:7px;width:clamp(120px,16vw,200px)}
+.pol-logo i{display:block;height:3px;border-radius:2px;background:linear-gradient(90deg,rgb(var(--pu)),rgba(var(--pu),.2))}
+.pol-logo i:nth-child(2){width:72%;margin-left:14%;background:linear-gradient(90deg,rgba(97,227,255,.9),rgba(97,227,255,.15));transform:skewX(-30deg)}   /* two lines that run together, and do not quite */
+.pol-sub{margin:0;font-family:var(--f-data);font-size:clamp(12px,1.1vw,15px);letter-spacing:.28em;text-transform:uppercase;color:rgba(214,226,245,.75)}
+html.pol-title #intro .btn-primary{align-self:flex-start;padding:14px 26px;letter-spacing:.22em;background:rgba(var(--pu),.14);color:rgb(var(--pu));border:1px solid rgba(var(--pu),.8);box-shadow:0 0 24px rgba(var(--pu),.18)}
+html.pol-title #intro .btn-primary:hover{background:rgba(var(--pu),.24)}
+html.pol-title #intro .hp{font-size:14px;color:rgba(214,226,245,.8)}
+html.pol-title #intro .note{display:block!important;font-size:12px;letter-spacing:.14em;color:rgba(214,226,245,.5)}
+html.pol-title .app:has(#intro:not([hidden])) .hud,html.pol-title .app:has(#intro:not([hidden])) .tray{opacity:0;pointer-events:none}
+
+/* small: a glint that runs round what you can use, instead of a dashed box */
+html.pol-small .hot:hover rect,html.pol-small .hot:focus-visible rect{stroke:rgba(214,240,255,.85);stroke-width:3;stroke-dasharray:80 3000;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(97,227,255,.9));animation:polGlint 1.8s linear infinite}
+@keyframes polGlint{from{stroke-dashoffset:0}to{stroke-dashoffset:-3080}}
+@media (prefers-reduced-motion:reduce){html.pol-small .hot:hover rect,html.pol-small .hot:focus-visible rect{animation:none;stroke-dasharray:none;stroke:rgba(97,227,255,.45)}}
+
+/* input: what has the keyboard's or the gamepad's focus shows it */
+html.pol-input :focus-visible,html.pol-input.pol-pad :focus{outline:2px solid rgba(97,227,255,.95);outline-offset:3px;border-radius:8px}
+html.pol-input .hot:focus-visible rect,html.pol-input.pol-pad .hot:focus rect{stroke:rgba(97,227,255,.95);stroke-width:3;stroke-dasharray:none}
+html.pol-input .lskip.pol-armed{border-color:rgba(var(--pu),.9);color:rgb(var(--pu))}
 
 </style>
 <!-- False Parallel mockup · frame top (proposed core/frame-top.html): the HUD and the start of the stage, now inside a box that keeps
@@ -3588,6 +3778,67 @@ LEVEL_BEDS.street=out=>{const b=base(out),t0=ctx.currentTime;let sir=t0+.6,sirDo
 window.FPStreetSound={state:()=>({...stat})};
 })();
 
+/* ===== audio/src/loudness.js ===== */
+/* False Parallel audio · loudness target (review module, 26 Nov 2026; the audit's A1 to A3, roadmap 2, approved to mock up
+   by the owner). Joined last in the bundle `audio-loudness`, sharing the audio's scope; it changes no other audio file.
+   Measured with a BS.1770 meter through a whole session (26 Nov 2026): the lobby already sits near -24 LUFS, but the
+   ride up is about 11 LU quieter (-35 to -36), so the game jumps in level when the doors open, and the puzzle sounds
+   reach -15 LUFS short-term with a loudness range of 21 LU while solving. A target evens that out, the way games offer a
+   dynamic-range setting:
+   - makeup: one gain between the master (the player's volume) and the limiter: the preset's base level, plus a lift for
+     the ride while it plays, eased away as the capsule docks so the arrival and the lobby carry on at the base level
+   - the sounds' leveller: a compressor on the sounds' bus (puzzle sounds, the ride's capsule, Kang's murmur). Quiet
+     sounds pass untouched; only the loud hits are held back
+   - the limiter stays a safety net, its ceiling at -1 dB
+   Presets: 'today' (as the game is now: nothing changes), 'console' (about -24 LUFS, PlayStation's console figure) and
+   'laptop' (about -19 LUFS, for laptop speakers and phones). Inert until FPAudio.setLoudness(name) picks one.
+   In the game since 28 Nov 2026 (the owner approved the UI Scale and Mix page and chose -24 LUFS): the game's page uses the bundle audio-loudness, and core/features.js picks 'console'. */
+const LOUDNESS={
+  today:  {make:0,ride:0, thr:0,  ratio:1,knee:0, ceil:null},
+  console:{make:1.5,ride:9.5,thr:-26,ratio:3,knee:10,ceil:-1},
+  laptop: {make:7,ride:9.5,thr:-30,ratio:4,knee:10,ceil:-1}
+};
+let docked=false,wasRide=false;   // (docked: the capsule has arrived, so the ride's lift eases away)
+const makeFor=p=>p.make+(inRide&&!docked?p.ride:0);
+let loudName='today';
+const dbg=d=>Math.pow(10,d/20);
+// the compressors' own makeup gain: the Web Audio compressor adds one, from its curve. It is measured in the browser
+// itself (a quiet tone through a copy of each compressor, offline, once), so the quiet sounds rise by exactly the preset's
+// makeup and the limiter's ceiling stays where it is set. Until a measurement is back, Chrome's figures stand in.
+const CMAKE={'-26/3/10':8.48,'-30/4/10':11.43,'-1.5/20/0':.85,'0/1/0':0};
+const cKey=(thr,ratio,knee)=>thr+'/'+ratio+'/'+knee;
+let cMeasured=false;
+function measureMakeup(){if(cMeasured||!window.OfflineAudioContext)return;cMeasured=true;
+  Object.keys(CMAKE).forEach(k=>{const [thr,ratio,knee]=k.split('/').map(Number);try{
+    const oc=new OfflineAudioContext(1,8000,8000),o=oc.createOscillator(),g=oc.createGain(),c=oc.createDynamicsCompressor();
+    o.frequency.value=200;g.gain.value=.001;c.threshold.value=thr;c.ratio.value=ratio;c.knee.value=knee;o.connect(g).connect(c).connect(oc.destination);o.start();
+    oc.startRendering().then(b=>{const d=b.getChannelData(0);let m=0;for(let i=4000;i<8000;i++)m=Math.max(m,Math.abs(d[i]));
+      if(m>0){CMAKE[k]=20*Math.log10(m/.001);applyLoudness();}}).catch(()=>{});}catch(e){}});}
+function applyLoudness(N=nodes,tc=.5){
+  if(!N||!N.make)return;const p=LOUDNESS[loudName],t=ctx.currentTime;
+  const c=N.fxLevel;c.threshold.setValueAtTime(p.thr,t);c.ratio.setValueAtTime(p.ratio,t);c.knee.setValueAtTime(p.knee,t);
+  c.attack.setValueAtTime(.004,t);c.release.setValueAtTime(.25,t);
+  N.fxTrim.gain.setTargetAtTime(dbg(-(CMAKE[cKey(p.thr,p.ratio,p.knee)]||0)),t,tc);
+  N.make.gain.setTargetAtTime(dbg(makeFor(p)),t,tc);
+  if(p.ceil!==null){const l=N.lim;l.threshold.setValueAtTime(p.ceil-.5,t);l.knee.setValueAtTime(0,t);l.ratio.setValueAtTime(20,t);l.attack.setValueAtTime(.002,t);
+    N.post.gain.setTargetAtTime(dbg(-(CMAKE[cKey(p.ceil-.5,20,0)]||0)),t,tc);}
+  else{N.post.gain.setTargetAtTime(1,t,tc);applyLimiter();}
+}
+{const plainBuild=build;
+  build=function(){const N=plainBuild();
+    N.make=ctx.createGain();N.master.disconnect(N.lim);N.master.connect(N.make).connect(N.lim);
+    N.fxLevel=ctx.createDynamicsCompressor();N.fxTrim=ctx.createGain();
+    N.fxOut.disconnect(N.master);N.fxOut.connect(N.fxLevel).connect(N.fxTrim).connect(N.master);
+    N.post=ctx.createGain();N.lim.disconnect();N.lim.connect(N.post).connect(ctx.destination);   // (after the limiter: takes back its own makeup)
+    applyLoudness(N,.01);return N;};}
+{const plainArrive=arriveMix;arriveMix=function(){docked=true;if(nodes&&nodes.make)nodes.make.gain.setTargetAtTime(dbg(makeFor(LOUDNESS[loudName])),ctx.currentTime,.9);return plainArrive.apply(this,arguments);};}
+setInterval(()=>{if(inRide!==wasRide){wasRide=inRide;if(inRide)docked=false;if(nodes&&nodes.make)nodes.make.gain.setTargetAtTime(dbg(makeFor(LOUDNESS[loudName])),ctx.currentTime,inRide?.4:.9);}},200);   // (the ride starting, or ending without docking: skipped)
+{const plainLimiter=applyLimiter;applyLimiter=function(){if(LOUDNESS[loudName].ceil!==null)return applyLoudness();plainLimiter();};}
+FP.setLoudness=name=>{if(!LOUDNESS[name])return;loudName=name;measureMakeup();applyLoudness();};
+{const plainAn=FP.analysers;FP.analysers=()=>{const a=plainAn();if(a&&nodes&&nodes.post)a.out=nodes.post;return a;};}   // (the meter reads what leaves the game)
+FP.loudness=()=>loudName;
+FP._loudness=LOUDNESS;   // (for the review page and the meter)
+
 })();
 </script>
 <script>
@@ -4023,10 +4274,11 @@ function drawNear(c){ // the towers just outside: two faces (the side toward the
   const BOT=RIDE?Math.max(FLOOR,RIDE.ground(P_NEAR)):FLOOR;   // (in the ride they stand on their ground, far below the sill)
   for(const t of NEAR){if(!seen(t.x+t.w/2,t.w))continue;const y0=Math.max(t.top,-60),h=BOT-y0,side=Math.round(t.w*.2),sx=t.sideL?t.x:t.x+t.w-side;
     c.fillStyle='#080a11';c.fillRect(t.x,y0,t.w,h);c.fillStyle='#0d1018';c.fillRect(sx,y0,side,h);
+    if(S.nearFace&&S.nearFace(c,t,NEAR.indexOf(t),y0,BOT,FLOOR)){}else{   // (a review module may draw the face instead: FPSkyline.set({nearFace}))
     c.fillStyle='rgba(150,170,220,.07)';for(let y=y0+8;y<BOT;y+=16)c.fillRect(t.x,y,t.w,1);   // floor slabs
     c.fillStyle='rgba(150,170,220,.035)';for(let x=t.x+7;x<t.x+t.w;x+=14)c.fillRect(x,y0,1,h);  // the curtain wall's rhythm
     for(const [x,y,k] of t.lit){c.fillStyle=k<.7?'rgba(255,207,138,.32)':k<.88?'rgba(190,215,255,.26)':'rgba(255,207,138,.12)';c.fillRect(x,y,8,7);
-      if(BOT>FLOOR&&y>=FLOOR-480)for(let yy=y+480;yy<BOT;yy+=480)c.fillRect(x,yy,8,7);}   // (the ride: its lower floors, the same pattern carried down)
+      if(BOT>FLOOR&&y>=FLOOR-480)for(let yy=y+480;yy<BOT;yy+=480)c.fillRect(x,yy,8,7);}}   // (the ride: its lower floors, the same pattern carried down)
     drawLives(c,t);
     c.fillStyle='#03040a';c.fillRect(t.board.x-4,t.board.y-4,t.board.w+8,t.board.h+8);}
 }
@@ -4911,7 +5163,12 @@ function glassShake(g){let k=0,X=0;if(g<=0)return{k,X};
   const p=S.prelude;if(p){const kk=.22*Math.pow(preludeEnv(p,now()),2);if(kk>k){k=kk;X=atDepth(p.x,p.depth);}}   // and a gentle tremble at the sound's peak
   return{k:k*g,X};}
 /* Up at the glass the eye focuses on the glass, so the city's nearest lights blur into large soft discs. */
-function bokehDisc(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${(a*.55).toFixed(3)})`);g.addColorStop(.78,`rgba(${col},${(a*.7).toFixed(3)})`);
+function bokehDisc(c,x,y,r,col,a){
+  // (review hook, 27 Nov 2026: S.bokehSoft draws each disc as out-of-focus light, brightest in the middle and soft at the edge,
+  // with only a faint rim, instead of a flat disc with a hard bright edge; polish.js)
+  if(S.bokehSoft){const r2=r*1.15,g2=c.createRadialGradient(x,y,0,x,y,r2);g2.addColorStop(0,`rgba(${col},${(a*.62).toFixed(3)})`);g2.addColorStop(.6,`rgba(${col},${(a*.4).toFixed(3)})`);
+    g2.addColorStop(.86,`rgba(${col},${(a*.48).toFixed(3)})`);g2.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g2;c.beginPath();c.arc(x,y,r2,0,Math.PI*2);c.fill();return;}
+  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${(a*.55).toFixed(3)})`);g.addColorStop(.78,`rgba(${col},${(a*.7).toFixed(3)})`);
   g.addColorStop(.9,`rgba(${col},${a.toFixed(3)})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}
 const hex=h=>{const n=parseInt(h.slice(1),16);return`${n>>16&255},${n>>8&255},${n&255}`;};
 function drawBokeh(c,t,g){
@@ -5746,6 +6003,11 @@ function renderLog(){const box=$('#vfLog');if(!box)return;box.innerHTML='';box.h
 const lock=$('#lock'),cover=$('#cover'),well=$('#well'),el=$('#elightC'),tcover=$('#tcover'),hold=$('#hold'),seal=$('#seal');
 const CODE='2808';
 let flash=null,booting=false;
+// review hooks (inert until a review module sets them; the puzzle review's second pass, 27 Nov 2026): how a ring follows
+// the hand while it turns, what happens after a ring has turned, how a sliding cover follows the hand, how fast power is
+// drawn, and how long the unlocking takes before the hall and the door log
+const RH={ringDrag:null,afterRing:null,slide:null,drawRate:null,unlockTimes:null};
+window.FPRoom1Hooks={set(o){Object.assign(RH,o);}};
 
 /* ---------- the heat the visitor left (the lobby's heat layer, in the panorama's 3600 x 1000 space: the mockup's longer hall, scenes/penthouse/room1/luxe.js) ---------- */
 (function heat(){
@@ -5853,7 +6115,7 @@ defineRoom({
   onView(v,S){if(v==='lock')S.seenLock=true;if(v==='light')S.seenLight=true;
     if(v==='landing'&&S.cbat>=1&&!S.seenHeat)setTimeout(()=>{if(S.view==='landing'&&!S.seenHeat)caption('Charged. Look through the Canopy again, in HEAT.',5000);},700);},
   onDock(name){if(name==='lock')dockLock();if(name==='service')dockService();},
-  onCanopy(kind){if(kind==='line'&&S.view==='foyer')caption('LIVE: the emergency stairs door\'s line. Emergency stairss keep their own power in a lockdown.',5200);},
+  onCanopy(kind){if(kind==='line'&&S.view==='foyer')caption('LIVE: the emergency stairs door\'s line. Emergency stairs keep their own power in a lockdown.',5200);},
   onRead(e){
     const l=e.dataset.label||'';
     if(S.cmode==='heat'&&!S.seenHeat){S.seenHeat=true;}
@@ -5914,9 +6176,9 @@ let rd=null;
 function ringDown(e){if(S.sealOpen)return false;const h=ringAt(e.clientX,e.clientY);if(h.ring<0)return false;
   rd={ring:h.ring,cx:h.cx,cy:h.cy,a0:Math.atan2(e.clientY-h.cy,e.clientX-h.cx),x:e.clientX,y:e.clientY,moved:0};ringEls[h.ring].classList.add('turning');return true;}
 function ringMove(e){if(!rd)return;rd.moved=Math.max(rd.moved,Math.hypot(e.clientX-rd.x,e.clientY-rd.y));if(rd.moved<6)return;
-  let d=(Math.atan2(e.clientY-rd.cy,e.clientX-rd.cx)-rd.a0)*180/Math.PI;d=((d+540)%360)-180;extra[rd.ring]=d;drawSeal();bus.emit('light:ring',{speed:Math.abs(e.movementX||0)*40+Math.abs(e.movementY||0)*40});}
+  let d=(Math.atan2(e.clientY-rd.cy,e.clientX-rd.cx)-rd.a0)*180/Math.PI;d=((d+540)%360)-180;if(RH.ringDrag)d=RH.ringDrag(d,rd.ring);extra[rd.ring]=d;drawSeal();bus.emit('light:ring',{speed:Math.abs(e.movementX||0)*40+Math.abs(e.movementY||0)*40});}
 function ringUp(){if(!rd)return;const i=rd.ring,steps=rd.moved<6?1:Math.round(extra[i]/45);rd=null;extra[i]=0;ringEls[i].classList.remove('turning');
-  S.rings[i]=((S.rings[i]+steps)%8+8)%8;bus.emit('light:ringEnd');if(steps)bus.emit('tap');
+  S.rings[i]=((S.rings[i]+steps)%8+8)%8;if(RH.afterRing)RH.afterRing(i,steps);bus.emit('light:ringEnd');if(steps)bus.emit('tap');
   if(!S.seen.sealTurn){S.seen.sealTurn=1;if(!(S.raised&&S.cmode==='power'))setTimeout(()=>caption('The rings turn, but you can\'t see what they carry. The Canopy can: look through it in POWER.',6000),300);}
   if(sealLive(S.rings).core&&!S.sealOpen){S.sealOpen=true;buzz([15,30,15]);bus.emit('light:unlock');
     setTimeout(()=>caption('The line reaches the centre. A click: the seal lets go, and the door will slide.',6000),250);}
@@ -5935,7 +6197,7 @@ seal.addEventListener('keydown',e=>{if(S.sealOpen)return;if(e.key==='Tab')return
 
 drag(tcover,{
   down:st=>{if(S.slid)return false;if(!S.sealOpen){caption('The door won\'t move. Its seal holds it.');bus.emit('tap');return false;}st.w=tcover.offsetWidth;tcover.classList.add('dragging');},
-  move:st=>{const tx=Math.max(-1,Math.min(1,(st.dx||0)/st.w));tcover.style.setProperty('--tx',tx);st.tx=tx;},
+  move:st=>{let tx=Math.max(-1,Math.min(1,(st.dx||0)/st.w));if(RH.slide)tx=RH.slide('tcover',tx);tcover.style.setProperty('--tx',tx);st.tx=tx;},
   up:st=>{tcover.classList.remove('dragging');
     if(Math.abs(st.tx||0)>.45||st.moved<6){S.slid=true;buzz(12);bus.emit('light:cover',{open:true});caption('Inside: a Canopy cradle on the building\'s line.');}
     else bus.emit('light:cover',{open:false});apply();}
@@ -5949,7 +6211,7 @@ function dockService(){
 $('#terms').onclick=dockService;
 let drawing=false,drawRaf=0,drawT=0;
 function drawStep(t){if(!drawing)return;const dt=Math.min(.25,(t-(drawT||t))/1000);drawT=t;
-  S.cbat=Math.min(1,S.cbat+dt/2.5);el.style.setProperty('--c',S.cbat);el.style.setProperty('--lv',(1-.6*Math.sin(Math.PI*Math.min(1,S.cbat*1.02))).toFixed(3));
+  S.cbat=Math.min(1,S.cbat+dt/2.5*(RH.drawRate?RH.drawRate():1));el.style.setProperty('--c',S.cbat);el.style.setProperty('--lv',(1-.6*Math.sin(Math.PI*Math.min(1,S.cbat*1.02))).toFixed(3));
   $('#landGlow').setAttribute('opacity',(1-.5*Math.sin(Math.PI*S.cbat)).toFixed(3));renderCanopy();
   bus.emit('canopy:draw',{on:true,level:S.cbat});
   if(S.cbat>=1){stopDraw();S.clipped=false;buzz([20,30,40]);bus.emit('canopy:full');
@@ -5967,7 +6229,7 @@ hold.addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- the lock: its cover, its cradle, its record ---------- */
 drag(cover,{
   down:st=>{if(S.coverOpen)return false;st.h=well.offsetHeight;cover.classList.add('dragging');},
-  move:st=>{cover.style.transform=`translateY(${Math.min(0,st.dy)}px)`;},
+  move:st=>{const y=Math.min(0,st.dy);cover.style.transform=`translateY(${RH.slide?RH.slide('cover',y,st.h):y}px)`;},
   up:st=>{cover.classList.remove('dragging');
     if(st.moved<6){caption('The cover slides. Push it up.');}
     else if(-(st.dy||0)>st.h*.3){S.coverOpen=true;buzz(15);bus.emit('lock:cover',{open:true});caption(S.powered?'The keypad.':'A keypad, every key dark, and below it a Canopy cradle.');}
@@ -5998,8 +6260,9 @@ $('#keypad').addEventListener('click',e=>{
   else if(v==='*'){
     if(S.entry===CODE){
       S.solved=true;S.t1=Date.now();if(S.raised){raise(false);}buzz([30,60,90]);apply();bus.emit('lock:unlocked');
-      setTimeout(()=>{go('foyer');bus.emit('door:opened');caption('The bolt slides back. The door swings open.');},1500);
-      setTimeout(openDoorLog,4000);return;
+      const UT=RH.unlockTimes||[1500,4000];
+      setTimeout(()=>{go('foyer');bus.emit('door:opened');caption('The bolt slides back. The door swings open.');},UT[0]);
+      setTimeout(openDoorLog,UT[1]);return;
     }
     S.attempts++;S.entry='';flash='wrong';bus.emit('lock:wrong');lock.classList.add('shake');buzz([60,40,60]);
     setTimeout(()=>{flash=null;lock.classList.remove('shake');apply();},1100);
@@ -6157,22 +6420,26 @@ const STEPS=[
   {id:'log',when:S=>S.logging&&!S.ended,say:'Tap a card, then the line it belongs on.',show:{el:'#dlTiles .dl-tile:not(.used)',kind:'tap'},nudge:'Where are they now? The tower sealed at 01:58:41. They left Seo-a\'s door at 01:58:52.'}
 ];
 const val=(v,S)=>typeof v==='function'?v(S):v;
+// review hooks (inert until a review module sets them; the quiet guide, 27 Nov 2026): how long a stall is for a step, whether
+// a step's ghost hand plays when it begins, and whether the key list's header gives the order rule
+const G={stall:18000,stallFor:null,handAtStart:null,header:true,nudgeFor:null};   // (a step may also carry its own stall and noHandAtStart)
+window.FPGuide={steps:STEPS,set(o){Object.assign(G,o);}};
 let cur=null,t0=0,lastTouch=0,nudged=0,stalled=false;
 function stepNow(){if(!S||!S.started||S.ended||!S.hasCanopy)return null;if(!$$('#capture').hidden)return null;return STEPS.find(s=>s.when(S))||null;}
 function tick(){const s=stepNow(),now=performance.now();
   if(s!==cur){cur=s;t0=now;nudged=0;stalled=false;clearGlow();stopHand();
     if(s){s.enter&&s.enter();const say=val(s.say,S);if(say)setTimeout(()=>{if(cur===s)caption(say,7000);},450);
-      const sh=val(s.show,S);if(sh&&!S.seen['g:'+s.id]){S.seen['g:'+s.id]=1;setTimeout(()=>{if(cur===s)demo(sh);},1700);}}}
+      const sh=val(s.show,S);if(sh&&!S.seen['g:'+s.id]&&!s.noHandAtStart&&(!G.handAtStart||G.handAtStart(s,sh))){S.seen['g:'+s.id]=1;setTimeout(()=>{if(cur===s)demo(sh);},1700);}}}
   // the Canopy's own controls, when they are the next move
   const look=s?val(s.look,S):null;
   cnp.classList.toggle('guide-look',!!look&&look!=='down'&&!S.raised);
   $$('#vfBack').classList.toggle('guide-pulse',look==='down'&&S.raised);
   document.querySelectorAll('#vfTabs .vf-tab').forEach(t=>t.classList.toggle('guide-pulse',!!look&&look!=='down'&&S.raised&&S.cmode!==look&&t.dataset.lens===look));
   // stalled: the thing glows, the hand shows it again, Kang nudges; later, the Hint button
-  if(s&&!stalled&&now-t0>18000&&now-lastTouch>5000){stalled=true;const sh=val(s.show,S);if(sh){glow(sh.el);demo(sh);}if(s.nudge&&$$('#hintPanel').hidden)kangSay(s.nudge);nudged=now;}
+  if(s&&!stalled&&now-t0>(s.stall||(G.stallFor?G.stallFor(s):G.stall))&&now-lastTouch>5000){stalled=true;const sh=val(s.show,S);if(sh){glow(sh.el);demo(sh);}const nd=(G.nudgeFor&&G.nudgeFor(s))||s.nudge;if(nd&&$$('#hintPanel').hidden)kangSay(nd);nudged=now;}
   $$('#btnHint').classList.toggle('guide-pulse',!!s&&stalled&&now-nudged>25000);
   // the key list says how to read it
-  const hd=$$('#vfLog .hd');if(hd&&S.clog.length>=2)hd.textContent='KEYS · COOLEST WAS PRESSED FIRST';}
+  const hd=$$('#vfLog .hd');if(hd&&S.clog.length>=2&&G.header)hd.textContent='KEYS · COOLEST WAS PRESSED FIRST';}
 let glowEls=[];
 function glow(sel){clearGlow();const el=typeof sel==='function'?sel():$$(sel);if(!el)return;const g=el.closest('.hot')||el;g.classList.add('guide-glow');glowEls.push(g);}
 function clearGlow(){glowEls.forEach(e=>e.classList.remove('guide-glow'));glowEls=[];}
@@ -6180,6 +6447,333 @@ setInterval(tick,400);
 // progress resets the stall clock; so does any reading the Canopy takes
 bus.on('*',(d,name)=>{if(/^(canopy:lock|canopy:mode|canopy:raise|light:|lock:|view|item:)/.test(name)){t0=performance.now();stalled=false;$$('#btnHint').classList.remove('guide-pulse');}});
 bus.on('game:restart',()=>{cur=null;stopHand();clearGlow();kang.hidden=true;});
+})();
+
+/* ===== scenes/penthouse/room1/guide-quiet.js ===== */
+/* False Parallel scene · penthouse / Room 1: the quiet guide (review module, 27 Nov 2026; the puzzle review's roadmap 1 to 3, the
+   owner: "Go ahead with the mockups"). Joined after guide.js in the bundle room1-quiet; it uses the guide's review hooks
+   (window.FPGuide) and changes no other file. Inert until FPGuideQuiet.set(true). In the game since 28 Nov 2026 (the owner
+   approved the Room 1 Review): also in the bundle room1-full, switched on by core/features.js.
+   1. The guide says goals, not solutions. A step's opening line now names what to find only where nothing else has (a
+      reading or the room's own caption usually has); the how-to waits for a stall, in Kang's nudge; the answers stay where
+      they were, in the Hint button's tiers. A ghost hand still shows a gesture nobody could guess (a drag, a hold) the first
+      time, but never points at the answer: taps are shown only when the player stalls.
+   2. Two clocks: about 20 s before help on a gesture (where is the cover?), 75 s on a deduction (the seal, the code, the log).
+   3. The code is earned: the keys are the room's first unguided step. No opening line, no ghost hand, and the key list keeps
+      its plain header (KEYS · AS YOU READ THEM). The two hands on the stairs bar have already taught that warmer is more
+      recent; the player connects the two.
+   4. Captions that gave a step away are dropped or trimmed, and the lock no longer mentions the camera, whose clue was
+      removed on 18 Nov 2026. */
+(()=>{
+const F=window.FPGuide;if(!F)return;
+// a step's quiet words: say (its opening line, or null), nudge (Kang, on a stall), deduce (the longer clock)
+const Q={
+  'look-first':{say:'The tower is dark. Find what still has power.',nudge:'Look through the Canopy. Tap it, bottom right.'},
+  'read-power':{say:null,nudge:'Live power glows blue. Tap a glowing point to read it.'},
+  'go-stairs':{say:null,nudge:'The emergency stairs door has power. Put the Canopy down (BACK) and go to it.'},
+  'bar':{say:null,nudge:'Push the bar.'},
+  'box':{say:null,nudge:'The box under the light. PUREUM fits a cradle in every one.'},
+  'seal-look':{say:null,nudge:'You can\'t see how that seal works. The Canopy can.',deduce:true},
+  'seal-turn':{say:null,nudge:'Turn the ring where the line stops.',deduce:true},
+  'slide':{say:null,nudge:'Put the Canopy down, then slide the box\'s door aside.'},
+  'dock':{say:null,nudge:'Dock the Canopy in the cradle.'},
+  'hold':{say:null,nudge:'Hold the button until the Canopy is full.'},
+  'heat-first':{say:null,nudge:'Someone used that door before you. Read its bar in HEAT.'},
+  'to-lock':{say:S=>S.view==='foyer'||S.seenBar?null:'Take your power to Seo-a\'s lock.',nudge:'Seo-a\'s lock is dead. You aren\'t.'},
+  'cover':{say:null,nudge:'The cover slides up.'},
+  'wake':{say:null,nudge:'Dock the Canopy under the keypad.'},
+  'keys-read':{say:null,nudge:'The keys remember fingers.',deduce:true},
+  'keys-type':{say:null,nudge:'Four digits, then *. Which did they press first?',deduce:true},
+  'log':{say:'Tap a card, then the line it belongs on.',nudge:'Where are they now? Check the times.',deduce:true}};
+// the room's own captions that gave a step away: dropped (null) or trimmed
+const CAPS={
+  'The penthouse, her private lobby. Your Canopy is in your hand, nearly flat. Tap it to look through it.':'The penthouse, her private lobby. Your Canopy is in your hand, nearly flat.',
+  'The rings turn, but you can\'t see what they carry. The Canopy can: look through it in POWER.':null,
+  'Charged. Look through the Canopy again, in HEAT.':null,
+  'A smart lock. The screen is dark. A small camera above it.':'A smart lock. The screen is dark.'};
+const orig=new Map(F.steps.map(s=>[s,{say:s.say,nudge:s.nudge}]));
+let on=false;const shown=new Set();
+{const plainCaption=caption;caption=function(t,ms){if(on&&Object.prototype.hasOwnProperty.call(CAPS,t)){if(CAPS[t]===null)return;t=CAPS[t];}return plainCaption(t,ms);};}
+function set(v){on=!!v;
+  for(const s of F.steps){const q=Q[s.id],o=orig.get(s);if(on&&q){s.say=q.say;s.nudge=q.nudge;}else{s.say=o.say;s.nudge=o.nudge;}}
+  F.set(on?{stallFor:s=>Q[s.id]&&Q[s.id].deduce?75000:20000,header:false,
+    handAtStart:(s,sh)=>{if(Q[s.id]&&Q[s.id].deduce)return false;if(sh.kind!=='drag'&&sh.kind!=='hold')return false;if(shown.has(sh.kind))return false;shown.add(sh.kind);return true;}}
+    :{stallFor:null,header:true,handAtStart:null});}
+window.FPGuideQuiet={get on(){return on;},set};
+})();
+
+/* ===== scenes/penthouse/room1/room1-fixes.js ===== */
+/* False Parallel scene · penthouse / Room 1: four fixes from the owner's play of the quiet guide (review module, 27 Nov 2026).
+   Joined after guide-quiet.js in the bundle room1-quiet; styles in room1-fixes.css. It changes no other file, and each fix
+   is inert until FPRoom1Fixes.set({...}) turns it on. In the game since 28 Nov 2026 (the owner approved the Room 1 Review):
+   also in the bundle room1-full, switched on by core/features.js.
+   - seal: the seal's release is felt. The core flashes and a ring of light runs out from it, the three rings seat with a
+     small jolt, the emergency light dips as the line's power goes through, the door's label turns from SEALED to OPEN in
+     green, and the door springs out a little. Then the Canopy lowers itself and the door rocks once in its track, so the
+     player sees what moves next. (The owner: "There should be some sort of visual indication that the puzzle was complete.")
+   - outlines: the dashed outline of Seo-a's door now covers the whole door, as painted in the longer hall (it covered only
+     its first 185 units, from before the door was widened 1.25 times). The lock's outline stays inside it, on top.
+   - stairs: the emergency stairs door's close-up has a POWER reading where the power really is: the emergency light on the
+     landing behind the door, seen through the door's wired-glass vision panel (the owner: not the exit sign).
+   - sndcaps: the sound captions for the city's background events (a spinner, a siren, a billboard, a hologram, the
+     security pulse) are left out; the captions for sounds the player causes or that carry the story stay. */
+(()=>{
+const $$=s=>document.querySelector(s),R=document.documentElement;
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const F={seal:false,outlines:false,stairs:false,sndcaps:false};
+
+/* ---------- the seal's release ---------- */
+const sealSvg=$$('#seal svg'),wave=document.createElementNS('http://www.w3.org/2000/svg','circle');
+wave.setAttribute('class','fx-wave');wave.setAttribute('r','11');sealSvg&&sealSvg.appendChild(wave);
+const lbl=$$('#tcover .door-lbl'),lblWas=lbl?lbl.innerHTML:'';
+function release(){if(!F.seal)return;const el=$$('#elightC'),tc=$$('#tcover');if(!el||!tc)return;
+  el.classList.remove('fx-release');void el.offsetWidth;el.classList.add('fx-release');
+  if(lbl)lbl.innerHTML='OPEN · <span class="ko">열림</span>';
+  // the line's power goes through the catch: the emergency light dips and comes back
+  if(!RM()){let t0=performance.now();const dip=t=>{const k=(t-t0)/700;if(k>=1){el.style.setProperty('--lv',1);return;}
+    el.style.setProperty('--lv',(1-.55*Math.sin(Math.PI*k)).toFixed(3));requestAnimationFrame(dip);};requestAnimationFrame(dip);}
+  // the door springs out of its seal
+  tc.style.setProperty('--tx',.035);
+  // then the Canopy comes down, and the door rocks once in its track: it slides
+  setTimeout(()=>{if(!F.seal||S.slid)return;if(S.raised)raise(false);
+    if(RM())return;setTimeout(()=>{if(S.slid)return;tc.classList.add('fx-rock');setTimeout(()=>{tc.classList.remove('fx-rock');if(!S.slid)tc.style.setProperty('--tx',.035);},900);},500);},1500);}
+bus.on('light:unlock',release);
+bus.on('game:restart',()=>{const el=$$('#elightC'),tc=$$('#tcover');el&&el.classList.remove('fx-release');if(lbl)lbl.innerHTML=lblWas;tc&&tc.style.removeProperty('--tx');});
+
+/* ---------- Seo-a's door: its outline over the whole door ---------- */
+const dr=$$('[data-hot="door"] rect'),drWas=dr?['x','y','width','height'].map(k=>dr.getAttribute(k)):null;
+// (her door's frame is 2244 to 2506 in the lobby's drawing, widened 1.25 times from 2244 and moved 180 along: luxe.js)
+function outlines(){if(!dr)return;const v=F.outlines?[2244+180+4,168,262*1.25-8,618]:drWas;['x','y','width','height'].forEach((k,i)=>dr.setAttribute(k,v[i]));}
+
+/* ---------- the stairs door's close-up: a power reading at the light behind it ---------- */
+const sr=document.createElement('i');sr.className='fx-stairs-read';sr.dataset.power='1';sr.dataset.label='The emergency light · behind the door';
+sr.dataset.read='The emergency light on the landing, behind this door, on the building\'s line. The emergency stairs keep their own power in a lockdown.';
+function stairs(){const st=$$('#stairsC');if(!st)return;if(F.stairs&&!sr.isConnected)st.appendChild(sr);else if(!F.stairs&&sr.isConnected)sr.remove();}
+
+/* ---------- sound captions: the story's, not the city's ---------- */
+const CITY=new Set(['[A spinner passes outside]','[A siren, far off]','[A billboard plays outside]','[A hologram blooms over the city]',"[The tower's security system pulses]"]);
+function watchCaps(){const c=$$('.sndcap');if(!c){setTimeout(watchCaps,300);return;}
+  new MutationObserver(()=>{if(F.sndcaps&&CITY.has(c.textContent)){c.classList.remove('on');c.textContent='';}}).observe(c,{childList:true,characterData:true,subtree:true});}
+watchCaps();
+
+function set(o){Object.assign(F,o||{});R.classList.toggle('fx-seal',F.seal);outlines();stairs();}
+window.FPRoom1Fixes={get state(){return Object.assign({},F);},set};
+})();
+
+/* ===== scenes/penthouse/room1/room1-puzzles2.js ===== */
+/* False Parallel scene · penthouse / Room 1: the puzzle review's second pass (27 Nov 2026; the owner: "Proceed with mockups for
+   all puzzle review findings except" the keypad sweep, the moving lens and the door log built on the Canopy). In the game since
+   28 Nov 2026 (the owner approved the Room 1 Review): joined after room1-fixes.js in the bundles room1-full and room1-quiet,
+   with room1-puzzles2.css, and switched on by core/features.js. It uses the hooks in room1.js (window.FPRoom1Hooks) and
+   guide.js (window.FPGuide) and changes no other file; FPPuzzles2.set(false) puts Room 1 back as it was.
+   1. The SECURA lock is a puzzle box, and the room has two threads. Its service release opens only the cradle, never the door,
+      and needs no power, so it can be done before or after the stairs; waking the lock needs both threads. Drag up and the view
+      tilts under the flush lock; slide a cover along the arc its wear has left; press and hold the steel pin behind it (28
+      Nov 2026; it replaced a lock that turned on its mount, which no door lock could do).
+   2. Gestures with weight. The stairs door's bar is pushed (press and lean on it), not tapped. The seal's rings stick at each
+      click and tick as they pass it. Covers catch, then give, and spring when let go. The charge is drawn by turning the
+      cradle's dial: power flows while it turns.
+   3. A harder seal. All three rings start out of line, and the inner ring is geared to the middle one: turning it turns both,
+      so the order matters (inner, then middle, then outer).
+   4. Unlocks you watch. The right code shows the bolt drawing back (the Canopy, linked through the cradle, draws the lock's
+      insides in its line style); then the hall, and the door opens onto
+      the penthouse's light, with a beat before the door log.
+   5. Kang with more of himself in his nudges (drafts), and one optional discovery: an old touch on The Watcher's frame,
+      found in HEAT. Reading it brings a word from Kang the player never asked for: he sees what the Canopy reads (the
+      telemetry seed in the story bible). The owner, 28 Nov 2026: the touch stays unexplained. */
+(()=>{
+const $$=s=>document.querySelector(s),R=document.documentElement,H=window.FPRoom1Hooks,GD=window.FPGuide;
+if(!H||!GD)return;
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let on=false;
+const P={rx:0,side:false,plate:false,released:false,said:{}};
+const once=(k,t,ms)=>{if(P.said[k])return;P.said[k]=1;caption(t,ms);};
+
+/* ---------- the lock as a puzzle box ---------- */
+/* (the owner, 28 Nov 2026: "How can a lock be rotated? Is that a flaw?", then chose this one over the lock that turned on its
+   mount.) The lock sits flush on Seo-a's door. Drag up on it and the view tilts to look up at its underside, where real door
+   locks keep their emergency power: one smooth surface, no screws, and a faint polished arc worn into the finish where
+   technicians' thumbs have slid a cover along its curved track. Slide the cover along the arc: a steel pin, set deep, the one
+   part that works without power. Press and hold it: a clunk, the view tilts back and the panel over the cradle drops open.
+   PUREUM's standard gives every lock this power-free service bay; it opens only the cradle, never the door. */
+const lock=$$('#lock'),port=$$('#port');
+const under=document.createElement('div');under.className='p2-under';
+under.innerHTML='<span class="p2-uwell"><span class="p2-upin" role="button" tabindex="0" aria-label="A steel pin, set deep. Press and hold it."></span></span>'+
+  '<svg class="p2-arc" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path class="w" d="M20 14.5 Q48 23 76 14.5"/><path class="s" d="M20 14.5 Q48 23 76 14.5"/></svg>'+
+  '<span class="p2-ucover" role="button" tabindex="0" aria-label="A flush cover on the lock\'s underside. Slide it along the worn arc."><i></i></span>';
+// Seo-a's door: painted before the lock and tilting with it (a sibling, not inside the lock's 3D space: see the CSS)
+const door=document.createElement('span');door.className='p2-door';door.setAttribute('aria-hidden','true');
+// the Canopy, linked through the cradle, draws the lock's insides when the right code goes in: the motor draws the bolt back
+const xray=document.createElementNS('http://www.w3.org/2000/svg','svg');xray.setAttribute('class','p2-xray');xray.setAttribute('viewBox','0 0 42 100');xray.setAttribute('aria-hidden','true');
+xray.innerHTML='<rect class="hb" x="1.2" y="1.2" width="39.6" height="97.6" rx="3"/><line class="de" x1="50.3" y1="34" x2="50.3" y2="66"/>'+
+  '<g class="mo"><circle cx="21" cy="78" r="4.6"/><circle cx="21" cy="78" r="1.4"/><path d="M21 73.4v-2M25.6 78h2M21 82.6v2M16.4 78h-2"/></g>'+
+  '<path class="rk" d="M25.6 78 H33 V53"/><g class="bt"><rect x="31" y="47" width="27" height="6" rx="1"/><path d="M35 47v6M39 47v6"/></g>'+
+  '<text x="53" y="40">CANOPY LINK</text><text class="st" x="53" y="43.5">BOLT · LOCKED</text>';
+const xst=xray.querySelector('.st');
+const ucover=under.querySelector('.p2-ucover'),upin=under.querySelector('.p2-upin');
+const panel=document.createElement('span');panel.className='p2-panel';panel.setAttribute('aria-hidden','true');panel.innerHTML='<span>SECURA</span><i></i>';
+const RX=52;   // how far the view tilts to look under the lock
+const setRx=()=>{for(const n of [lock,door]){n.style.setProperty('--rx',P.rx+'deg');n.style.setProperty('--t',(P.rx/RX).toFixed(3));}};
+const tilted=()=>P.rx>0;
+lock.addEventListener('pointerdown',e=>{if(!on||e.button>0||S.raised||S.view!=='lock')return;if(e.target.closest('.key,.cover,#port,.p2-ucover,.p2-upin'))return;
+  e.preventDefault();const st={y:e.clientY,rx0:P.rx,moved:0,lastY:e.clientY};lock.setPointerCapture(e.pointerId);lock.classList.add('p2-turning');door.classList.add('p2-turning');
+  const mv=ev=>{const dy=ev.clientY-st.y;st.moved=Math.max(st.moved,Math.abs(dy));if(st.moved<6)return;
+    P.rx=Math.max(0,Math.min(RX+6,st.rx0-dy*.32));bus.emit('light:ring',{speed:Math.min(40,Math.abs(ev.clientY-st.lastY)*2)});st.lastY=ev.clientY;setRx();};
+  const up=()=>{lock.removeEventListener('pointermove',mv);lock.removeEventListener('pointerup',up);lock.removeEventListener('pointercancel',up);lock.classList.remove('p2-turning');door.classList.remove('p2-turning');
+    bus.emit('light:ringEnd');if(st.moved<6)return;
+    P.rx=P.rx>24?RX:0;setRx();bus.emit('tap');buzz(10);
+    if(tilted()){P.side=true;once('under','Under the lock: one smooth surface, no screws. A faint arc is worn into the finish, where thumbs have slid something many times.',6500);}apply();};
+  lock.addEventListener('pointermove',mv);lock.addEventListener('pointerup',up);lock.addEventListener('pointercancel',up);});
+const look=v=>{P.rx=v?RX:0;setRx();if(P.rx){P.side=true;once('under','Under the lock: one smooth surface, no screws. A faint arc is worn into the finish, where thumbs have slid something many times.',6500);}apply();};
+lock.addEventListener('keydown',e=>{if(!on||e.target!==lock)return;
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();look(e.key==='ArrowUp');}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();look(!P.rx);}});
+// a gamepad's A (a click that no pointer made) works each step: on the lock it looks under it or back, on the cover it slides it,
+// on the pin it holds it (the gamepad can't drag or hold; one press is enough, as the keyboard's Enter)
+let synthT=0;
+lock.addEventListener('click',e=>{if(!on||e.detail!==0||S.view!=='lock'||P.released&&!e.target.closest('.p2-upin'))return;const t=performance.now();if(t-synthT<120)return;synthT=t;
+  if(e.target.closest('.p2-ucover')){if(P.rx)openCover();return;}
+  if(e.target.closest('.p2-upin')){if(P.plate)releaseLock();return;}
+  if(e.target===lock)look(!P.rx);});
+// the cover rides a shallow curved track, so it follows the worn arc; it catches, then gives
+const coverAt=p=>{ucover.style.transform=`translate(${(p*187).toFixed(1)}%,${(Math.sin(Math.PI*p)*30).toFixed(1)}%) rotate(${((.5-p)*-14*Math.min(1,p*4)).toFixed(2)}deg)`;};
+function openCover(){if(P.plate)return;P.plate=true;ucover.classList.add('open');coverAt(1);buzz(12);bus.emit('lock:cover',{open:true});
+  once('ucover','The cover slides along its arc and stops. Behind it: a steel pin, set deep.',6000);apply();}
+ucover.addEventListener('pointerdown',e=>{if(!on||e.button>0||P.plate||!P.rx)return;e.preventDefault();e.stopPropagation();ucover.setPointerCapture(e.pointerId);
+  const x0=e.clientX,w=under.getBoundingClientRect().width*.56||120;let p=0,give=false,back=0;ucover.classList.add('p2-dragging');
+  const mv=ev=>{const dx=ev.clientX-x0;if(dx<-8)back=1;const a=Math.max(0,dx)/w,c=.1,shown=a<c?a*.3:c*.3+(a-c);p=Math.min(1,shown);coverAt(p);if(!give&&a>.5){give=true;buzz(6);}};
+  const up=()=>{ucover.removeEventListener('pointermove',mv);ucover.removeEventListener('pointerup',up);ucover.removeEventListener('pointercancel',up);ucover.classList.remove('p2-dragging');
+    if(give)openCover();else{coverAt(0);bus.emit('tap');back&&p<.02?once('ucoverBack','It won\'t go that way. The wear runs the other way.',4000):once('ucoverTap','It shifts a hair, then catches. Follow the arc.',4000);}};
+  ucover.addEventListener('pointermove',mv);ucover.addEventListener('pointerup',up);ucover.addEventListener('pointercancel',up);});
+ucover.addEventListener('keydown',e=>{if(on&&P.rx&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openCover();}});
+let pinT=0;
+function releaseLock(){if(P.released)return;P.released=true;upin.classList.remove('pressing');upin.classList.add('in');buzz([20,40,20]);bus.emit('lock:cover',{open:true});
+  caption('A clunk inside. It needs no power.',3000);
+  setTimeout(()=>{P.rx=0;setRx();setTimeout(()=>{panel.classList.add('dropped');bus.emit('light:cover',{open:true});
+    caption('The panel over the lower housing drops open: a Canopy cradle, the shape of yours.',6000);apply();},RM()?0:650);},RM()?0:700);apply();}
+upin.addEventListener('pointerdown',e=>{if(!on||e.button>0||!P.plate||P.released)return;e.preventDefault();e.stopPropagation();upin.classList.add('pressing');buzz(8);
+  clearTimeout(pinT);pinT=setTimeout(releaseLock,700);});
+const pinUp=()=>{if(!upin.classList.contains('pressing'))return;upin.classList.remove('pressing');clearTimeout(pinT);if(!P.released){bus.emit('tap');once('pinTap','The pin gives a little, then pushes back. Hold it in.',4000);}};
+upin.addEventListener('pointerup',pinUp);upin.addEventListener('pointerleave',pinUp);upin.addEventListener('pointercancel',pinUp);
+upin.addEventListener('keydown',e=>{if(on&&P.plate&&(e.key==='Enter'||e.key===' ')){e.preventDefault();releaseLock();}});
+// the cradle stays behind its panel until the pin releases it (the owner, 27 Nov 2026: pressing the front got nowhere. So a try
+// at the panel dips the view a little, as if you'd bent to look under the lock; after the first try Kang speaks sooner)
+const nope=()=>{P.tries=(P.tries||0)+1;panel.classList.remove('nope');void panel.offsetWidth;panel.classList.add('nope');bus.emit('tap');buzz(15);
+  once('panelU','A panel covers the lower housing. It won\'t open from the front.',5500);
+  if(P.rx===0&&!RM()){P.rx=15;setRx();setTimeout(()=>{if(P.rx===15){P.rx=0;setRx();}},520);}};
+// the keypad cover: a tap slides it up too (a drag still works)
+const cover=$$('#cover');
+addEventListener('click',e=>{if(on&&e.target.closest&&e.target.closest('#cover')&&!S.coverOpen&&S.view==='lock'){
+  S.coverOpen=true;apply();buzz(12);bus.emit('lock:cover',{open:true});   // (as the cover's own Enter does; not a synthetic Enter, which the input polish turns back into a tap)
+  caption(S.powered?'The keypad.':'A keypad, every key dark, and below it a panel over the lower housing.',5000);}},true);
+addEventListener('click',e=>{if(on&&!P.released&&e.target.closest&&e.target.closest('#port')){e.stopImmediatePropagation();e.preventDefault();nope();}},true);
+{const plainDock=room.onDock;room.onDock=function(name){if(on&&name==='lock'&&!P.released){nope();return;}return plainDock.call(this,name);};}
+
+/* ---------- the stairs door's bar: pushed, not tapped ---------- */
+const bar=$$('#bar');let press=null;
+bar.addEventListener('pointerdown',e=>{if(!on||e.button>0||S.raised)return;e.preventDefault();e.stopPropagation();bar.setPointerCapture(e.pointerId);
+  press={t0:performance.now(),y:e.clientY,dy:0,done:false};bar.classList.add('p2-pressing');bus.emit('tap');
+  const step=()=>{if(!press)return;const p=Math.min(1,(performance.now()-press.t0)/550+Math.max(0,press.dy)/45);bar.style.setProperty('--press',p.toFixed(3));
+    if(p>=1&&!press.done){press.done=true;buzz(25);bar.classList.remove('p2-pressing');bar.style.removeProperty('--press');press=null;bar.click();return;}requestAnimationFrame(step);};
+  requestAnimationFrame(step);},true);
+bar.addEventListener('pointermove',e=>{if(press)press.dy=e.clientY-press.y;});
+const barUp=()=>{if(!press)return;press=null;bar.classList.remove('p2-pressing');bar.style.removeProperty('--press');once('bar','It gives, then springs back. Lean on it: press and hold.',4500);};
+bar.addEventListener('pointerup',barUp);bar.addEventListener('pointercancel',barUp);
+addEventListener('click',e=>{if(on&&e.detail>0&&e.target.closest&&e.target.closest('#bar')){e.stopImmediatePropagation();e.preventDefault();}},true);   // (a tap only rattles it; the keyboard still opens it)
+
+/* ---------- the seal: all rings out of line, the inner one geared to the middle one; clicks you feel ---------- */
+const START=[5,3,7],OLD=[0,4,2];
+{const plainFresh=room.fresh;room.fresh=function(){const s=plainFresh.call(this);if(on)s.rings=START.slice();return s;};}
+const lastN=[0,0,0];
+function ringDrag(d,ring){const n=Math.round(d/45),f=d-n*45,sh=n*45+22.5*Math.sign(f)*Math.pow(Math.abs(f)/22.5,2.2);
+  if(n!==lastN[ring]){lastN[ring]=n;bus.emit('tap');buzz(5);}return sh;}
+bus.on('light:ringEnd',()=>{lastN[0]=lastN[1]=lastN[2]=0;});
+function afterRing(i,steps){if(i===2&&steps)S.rings[1]=((S.rings[1]+steps)%8+8)%8;}
+
+/* ---------- covers that catch, then give ---------- */
+const slideTick={};
+function slide(kind,v,h){if(kind==='cover'){const x=-v,c=h*.08,shown=x<c?x*.3:c*.3+(x-c);if(x>h*.3&&!slideTick.cover){slideTick.cover=1;buzz(6);}if(x<4)slideTick.cover=0;return -shown;}
+  const a=Math.abs(v),c=.06,shown=a<c?a*.3:c*.3+(a-c);if(a>.45&&!slideTick.t){slideTick.t=1;buzz(6);}if(a<.02)slideTick.t=0;return Math.sign(v)*shown;}
+
+/* ---------- the cradle's dial: power flows while you turn it ---------- */
+const hold=$$('#hold');let wind=null,windSpeed=0,windAcc=0,lastMove=0,keyDraw=false,tickAcc=0;
+hold.addEventListener('pointerdown',e=>{if(!on||e.button>0)return;const b=hold.getBoundingClientRect();wind={cx:b.left+b.width/2,cy:b.top+b.height/2,a:Math.atan2(e.clientY-(b.top+b.height/2),e.clientX-(b.left+b.width/2)),t:performance.now()};windSpeed=0;},true);
+hold.addEventListener('pointermove',e=>{if(!on||!wind)return;const a=Math.atan2(e.clientY-wind.cy,e.clientX-wind.cx),now=performance.now();let da=(a-wind.a)*180/Math.PI;da=((da+540)%360)-180;
+  const dt=Math.max(8,now-wind.t);wind.a=a;wind.t=now;lastMove=now;const inst=Math.abs(da)/dt*1000;windSpeed=windSpeed*.75+inst*.25;windAcc+=da;tickAcc+=Math.abs(da);
+  hold.style.setProperty('--wr',windAcc.toFixed(1)+'deg');if(tickAcc>30){tickAcc=0;buzz(3);}bus.emit('light:ring',{speed:Math.min(40,inst/30)});});
+const windEnd=()=>{if(!wind)return;wind=null;windSpeed=0;bus.emit('light:ringEnd');};
+hold.addEventListener('pointerup',windEnd);hold.addEventListener('pointercancel',windEnd);hold.addEventListener('lostpointercapture',windEnd);
+hold.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')keyDraw=true;},true);hold.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')keyDraw=false;},true);
+function drawRate(){if(!on||keyDraw)return 1;if(!wind||performance.now()-lastMove>140){if(wind)once('still','Nothing flows while the dial is still. Turn it.',4000);return 0;}return Math.min(1.6,windSpeed/420);}
+const holdLbl=hold.querySelector('span'),holdWas=holdLbl?holdLbl.textContent:'';
+
+/* ---------- unlocks you watch ---------- */
+bus.on('lock:unlocked',()=>{if(!on)return;
+  xst.textContent='BOLT · LOCKED';xray.classList.remove('drawn');lock.classList.add('p2-xr');
+  setTimeout(()=>{xray.classList.add('drawn');buzz([15,30,30]);},RM()?0:800);setTimeout(()=>{xst.textContent='BOLT · DRAWN BACK';},RM()?0:1500);
+  setTimeout(()=>lock.classList.remove('p2-xr'),RM()?0:2500);});
+
+/* ---------- Kang, more himself (drafts); the hints that fit the new puzzles ---------- */
+const KANG={'look-first':'You\'re standing in the dark holding a PUREUM Canopy. Use it.','read-power':'Live power glows blue. Find it. I don\'t pay you to admire the view.',
+  'go-stairs':'The stairs door. Put the Canopy down and walk.','bar':'It\'s a fire door. Lean on it.','box':'PUREUM fits a cradle in every service box in this city. Including that one.',
+  'seal-look':'That seal was made to keep people out. The Canopy sees what it carries.','seal-turn':'The line stops where a ring breaks it. Some rings don\'t turn alone.',
+  'slide':'It\'s open. Slide it.','dock':'Dock it. The cradle knows its shape.','hold':'Turn the dial. The line won\'t give you anything for free.',
+  'heat-first':'Someone used that door before you. The bar remembers.','to-lock':'Seo-a\'s lock is dead. You aren\'t.','cover':'The cover slides up.',
+  'wake':'Give the lock some of your power. Not all of it.','keys-read':'The keys remember fingers.','keys-type':'Four digits and a star. You\'ve seen warmer mean newer once tonight.',
+  'log':'Where are they now? Check the times. I already have.'};
+const STEPS2=[
+  {id:'p2-turn',when:S=>on&&S.view==='lock'&&!P.released&&!tilted(),say:null,nudge:'SECURA hides its service release underneath. PUREUM\'s technicians don\'t knock on the front.',
+   show:{el:'#lock',kind:'drag',from:[.5,.62],to:[.5,.22]},get stall(){return P.tries?15000:45000;},noHandAtStart:true},
+  {id:'p2-plate',when:S=>on&&S.view==='lock'&&!P.released&&tilted()&&!P.plate,say:null,nudge:'Thumbs wore that arc. Follow it.',show:{el:'.p2-ucover',kind:'drag',from:[.5,.5],to:[2.4,.8]},stall:25000},
+  {id:'p2-pin',when:S=>on&&S.view==='lock'&&!P.released&&tilted()&&P.plate,say:null,nudge:'Press the pin. Hold it in.',show:{el:'.p2-upin',kind:'hold'},stall:25000}];
+const HINTS={lockbox:['SECURA hides its service release. Where would a technician reach a dead lock?','Drag up on the lock to look underneath. A worn arc shows where a cover slides.','Drag up to look under the lock, slide the cover along its worn arc, then press and hold the pin behind it. The panel over the cradle drops open.'],
+  seal:['The box under the landing light. PUREUM fits a cradle in every one.','Its seal carries the building\'s line, but you can\'t see the line. The Canopy can. Some rings turn others.',
+        'Look through the Canopy in POWER. The inner ring turns the middle one with it: set the inner ring first, then the middle, then the outer.'],
+  charge:['Dock the Canopy and let it draw.','Slide the box\'s door aside. The cradle is inside.','Slide the door aside, tap the cradle (or drag your Canopy to it), then turn the dial until the Canopy is full.']};
+const plainHints=room.hints,plainStage=room.hintStage;
+const CAPS={'The Canopy docks in the cradle. Press and hold its button to draw power.':'The Canopy docks in the cradle. Turn its dial to draw power.',
+  'It keeps what it took. Hold again to finish.':'It keeps what it took. Turn again to finish.'};
+{const plainCaption=caption;caption=function(t,ms){if(on&&Object.prototype.hasOwnProperty.call(CAPS,t))t=CAPS[t];return plainCaption(t,ms);};}
+const stepById=id=>GD.steps.find(s=>s.id===id),saved={};
+function guideOn(v){
+  for(const s of STEPS2){const i=GD.steps.indexOf(s);if(v&&i<0)GD.steps.unshift(s);if(!v&&i>=0)GD.steps.splice(i,1);}
+  const wake=stepById('wake'),hs=stepById('hold'),bs=stepById('bar'),lf=stepById('look-first');
+  // (with two threads the player may reach the stairs without reading the line first: the first step stays quiet then)
+  if(v){saved.lf=saved.lf||lf.when;lf.when=S=>saved.lf(S)&&!S.stairsOpen&&!S.powered;saved.wake=saved.wake||wake.when;wake.when=S=>saved.wake(S)&&P.released&&S.cbat>=.3;saved.hold=saved.hold||hs.show;hs.show={el:'#hold',kind:'turn'};saved.bar=saved.bar||bs.show;bs.show={el:'#bar',kind:'hold'};}
+  else{if(saved.lf)lf.when=saved.lf;if(saved.wake)wake.when=saved.wake;if(saved.hold)hs.show=saved.hold;if(saved.bar)bs.show=saved.bar;}
+  GD.set({nudgeFor:v?s=>KANG[s.id]||null:null});}
+
+/* ---------- one optional discovery: an old touch on The Watcher's frame ---------- */
+const NS='http://www.w3.org/2000/svg',mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;};
+const pl=(window.HallPortraits&&HallPortraits.place)||{x:2843,y:268,w:248,h:331},dx=pl.x+pl.w-16,dy=pl.y+pl.h-14;
+const disc=mk('g',{class:'p2-disc'});disc.appendChild(mk('ellipse',{cx:dx,cy:dy,rx:12,ry:9,fill:'url(#gHeat)',opacity:'.38'}));
+disc.appendChild(mk('text',{x:dx-30,y:dy+40,fill:'#ffcf9a','font-size':'20',class:'svg-data',opacity:'.6'})).textContent='25.4°';
+const discRead=mk('circle',{'data-heat':'25.4','data-label':'The Watcher\'s frame · an old touch','data-read':'A touch on the corner of the frame. Too faint to date: before the visitor came, maybe long before.',cx:dx,cy:dy,r:14,fill:'none'});
+disc.appendChild(discRead);
+{const plainRead=room.onRead;room.onRead=function(e){if(on&&e===discRead&&!P.said.kangArt){P.said.kangArt=1;setTimeout(()=>kangSays('Leave the painting. Her art isn\'t company property.'),1800);}return plainRead&&plainRead.call(this,e);};}
+let kT=0;function kangSays(t){const k=$$('.kang-nudge');if(!k)return;k.querySelector('p').textContent=t;k.hidden=false;k.classList.remove('new');void k.offsetWidth;k.classList.add('new');bus.emit('kang:chirp');clearTimeout(kT);kT=setTimeout(()=>{k.hidden=true;},9000);}
+
+/* ---------- key 8's two presses, as two prints you can see (the owner, 27 Nov 2026: keep 2808, but the repeat must not be
+   invisible). Two fingertips side by side instead of two blobs on top of each other: the earlier one cooler and fainter,
+   the later one warmer and brighter, as on the stairs bar; each key's number stays readable over its heat. ---------- */
+const k8=$$('#keypad [data-k="8"]'),k8heat=k8&&k8.querySelector('.heat'),k8was=k8?{hc:k8heat.style.getPropertyValue('--hc'),read:k8.dataset.read}:null;
+const tip=(x,y,t,a)=>{const g=Math.round(190-Math.min(1,(t-27)/5)*120);return `radial-gradient(ellipse 21% 26% at ${x}% ${y}%,#fff1c0 0 26%,rgba(255,${g},60,${a}) 60%,rgba(255,60,60,0) 100%)`;};
+function keyPrints(v){if(!k8)return;if(v){k8heat.style.setProperty('--hc',tip(30,32,28.1,.55)+','+tip(70,66,29.5,.95));k8.dataset.read='Key 8: two touches, side by side. The first 28.1°, the later one 29.5°.';}
+  else{k8heat.style.setProperty('--hc',k8was.hc);k8.dataset.read=k8was.read;}}
+
+/* ---------- on and off ---------- */
+function reset(){P.rx=0;P.side=P.plate=P.released=false;P.said={};P.tries=0;setRx();upin.classList.remove('in','pressing');ucover.classList.remove('open');coverAt(0);panel.classList.remove('dropped','nope');xray.classList.remove('drawn');lock.classList.remove('p2-xr');windAcc=0;hold.style.removeProperty('--wr');}
+bus.on('game:restart',reset);
+function mount(){under.remove();door.remove();xray.remove();if(!on)return;lock.parentNode.insertBefore(door,lock);lock.appendChild(under);lock.appendChild(xray);}
+function set(v){on=!!v;R.classList.toggle('p2',on);R.classList.toggle('p2u',on);
+  if(on){mount();port.appendChild(panel);lock.tabIndex=0;const fs=$$('#foyerScan');fs&&fs.appendChild(disc);}else{mount();panel.remove();disc.remove();lock.removeAttribute('tabindex');}
+  if(holdLbl)holdLbl.textContent=on?'TURN':holdWas;keyPrints(on);
+  room.hints=on?Object.assign({},plainHints,HINTS):plainHints;room.hintStage=on?S=>(!S.powered&&S.view==='lock'&&!P.released&&S.hasCanopy?'lockbox':plainStage(S)):plainStage;
+  H.set(on?{ringDrag,afterRing,slide,drawRate,unlockTimes:[2800,6800]}:{ringDrag:null,afterRing:null,slide:null,drawRate:null,unlockTimes:null});
+  guideOn(on);
+  if(S&&!S.sealOpen)S.rings=(on?START:OLD).slice();
+  if(S)apply();}
+window.FPPuzzles2={get on(){return on;},set,state:()=>({rx:P.rx,side:P.side,plate:P.plate,released:P.released,xray:xray.classList.contains('drawn')})};
 })();
 
 /* ===== scenes/penthouse/room1/plates.js ===== */
@@ -6849,10 +7443,8 @@ if(A){
   const capEl=document.createElement('div');capEl.className='sndcap';capEl.setAttribute('aria-live','polite');document.body.appendChild(capEl);
   {const st=document.createElement('style');st.textContent='.sndcap{position:fixed;z-index:88;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 104px);max-width:min(360px,70vw);font:500 12.5px "Azeret Mono",ui-monospace,monospace;letter-spacing:.02em;color:#dfe6f2;background:rgba(7,10,16,.82);box-shadow:inset 0 0 0 1px #263047;border-radius:6px;padding:6px 10px;opacity:0;transition:opacity .35s ease;pointer-events:none}.sndcap.on{opacity:1}@media (max-width:600px){.sndcap{bottom:auto;top:calc(max(12px,env(safe-area-inset-top,0px)) + 108px)}}';document.head.appendChild(st);}
   let capT=0;const scap=txt=>{capEl.textContent=txt;capEl.classList.add('on');clearTimeout(capT);capT=setTimeout(()=>capEl.classList.remove('on'),2800);};
-  A.onSound=(name,first)=>{if(name==='lockdownPulse'&&first)scap("[The tower's security system pulses]");};
-  cue('world:spinner',()=>scap('[A spinner passes outside]'));
-  cue('world:siren',()=>scap('[A siren, far off]'));
-  let adSeen=false,showSeen=false;cue('world:ad',()=>{if(!adSeen){adSeen=true;scap('[A billboard plays outside]');}});cue('world:show',()=>{if(!showSeen){showSeen=true;scap('[A hologram blooms over the city]');}});
+  // (the city's background events, a spinner, a siren, a billboard, a hologram and the security pulse, are no longer captioned:
+  // the owner, 28 Nov 2026, "don't appear to add anything to the game". Only sounds the player causes or that carry the story are.)
 
   // the session: the world plays at its own pace; the first spinner pass is held back so players settle into the rain.
   // The lockdown's pulse is there from the start, unless the ride comes first (then from the lobby)
@@ -8942,6 +9534,7 @@ const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=(a,b,v)=>{const u=cl((v-a)/(b-a),
 let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,rr=(a,b)=>a+R()*(b-a);
 const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const emit=(n,d)=>{try{bus.emit(n,d||{});}catch(e){}};
+const HK={roof:null};   // review hooks, inert until set (FPShell.hooks)
 let OFF=false,pano=null,mist=null,PW=0,PH=0,stars=[],lastAlt=null,wakeAt=-1,glitchAt=-1,flickAt=-1,flickTile=null,glitched=false,done={},holes=[];
 const GDUR=.8;
 
@@ -9115,9 +9708,11 @@ function draw(q,V){
   // above the roof: its upper side and the rim, sinking away
   const f=1-sm(ROOF+8,ROOF+80,alt),yr=Y(ROOF,D);if(f<=0||yr>H)return;
   q.save();q.globalAlpha=f;const g=q.createLinearGradient(0,yr,0,H);g.addColorStop(0,'#0c1019');g.addColorStop(1,'#06080d');q.fillStyle=g;q.fillRect(0,yr,W,H-yr);
-  // the roof's panels, their seams leaking the night's silver light
+  // the roof's panels, their seams leaking the night's silver light (a review module may draw the roof's surface instead:
+  // FPShell.hooks({roof}), 28 Nov 2026)
+  if(HK.roof&&HK.roof(q,V,{ROOF,D,COLW,yr})){}else{
   q.globalCompositeOperation='lighter';q.lineWidth=1;for(let d=D;d>36;d-=22){const y=Y(ROOF,d);if(y>H)break;q.strokeStyle=`rgba(170,195,255,${(.12+.06*Math.sin(d)).toFixed(3)})`;q.beginPath();q.moveTo(0,y);q.lineTo(W,y);q.stroke();}
-  for(let x=-300;x<=300;x+=COLW){q.strokeStyle='rgba(170,195,255,.06)';q.beginPath();q.moveTo(V.X(x,D),yr);q.lineTo(V.X(x*4,D/4),Y(ROOF,D/4));q.stroke();}
+  for(let x=-300;x<=300;x+=COLW){q.strokeStyle='rgba(170,195,255,.06)';q.beginPath();q.moveTo(V.X(x,D),yr);q.lineTo(V.X(x*4,D/4),Y(ROOF,D/4));q.stroke();}}
   q.globalCompositeOperation='source-over';
   // the rim: a thick lip, ribs, and red service lights
   const k=V.ppm(D),th=Math.max(3,k*3.2);q.fillStyle='#10141e';q.fillRect(0,yr-th,W,th);q.fillStyle='rgba(190,205,240,.22)';q.fillRect(0,yr-th,W,1);
@@ -9132,7 +9727,7 @@ if(window.FPLife&&FPLife.back){const back=FPLife.back;FPLife.back=(q,V)=>{try{if
 // levels' lanes and streams of traffic between the shell's floor and its roof are gone, the limousines with them
 {const D0=window.FPLife&&FPLife.D,out=o=>!(o.a>FLOOR-4&&o.a<ROOF+4);if(D0){const strip=()=>{if(D0.lanes)D0.lanes=D0.lanes.filter(out);if(D0.streams)D0.streams=D0.streams.filter(out);};strip();
   const init=FPLife.init;FPLife.init=(...a)=>{const r=init(...a);strip();return r;};}}   // (the ride builds its levels when it first starts)
-return{setOff(b){OFF=!!b;},state:()=>({wake:wakeAt,glitched,done:Object.keys(done)}),reset(){flockT0=null;flockN=-1;done={};glitched=false;wakeAt=-1;glitchAt=-1;flickAt=-1;lastAlt=null;},
+return{hooks(o){Object.assign(HK,o||{});},setOff(b){OFF=!!b;},state:()=>({wake:wakeAt,glitched,done:Object.keys(done)}),reset(){flockT0=null;flockN=-1;done={};glitched=false;wakeAt=-1;glitchAt=-1;flickAt=-1;lastAlt=null;},
   inside(){done.enter=1;wakeAt=-1;},
   ready:()=>!!(job&&job.done),
   bakeMs:(W,H)=>{const t=performance.now();job=null;bake(W,H);return Math.round(performance.now()-t);}};   // (for the playtest: the cost of making it all at once)   // (the night made ahead, while the page loads)   // (a replay that starts inside: the night already on)
@@ -9319,7 +9914,8 @@ const TAU=Math.PI*2,D=34,RD=42,PD=36.2,CROWN=4.4,RAIL=1.1;
 const sm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
 const cl=v=>Math.max(0,Math.min(1,v));
 const TW=[{x0:-34,x1:-13,fb:453.6,dir:-1,px:-16.4},{x0:13,x1:36,fb:468,dir:1,px:19.5}].map((t,i)=>Object.assign(t,{i,deck:t.fb+CROWN}));
-const PAD=TW[0],SX=PAD.dir;   // (the lower sky park, the left tower's, 16 Nov 2026, the owner; SX mirrors the flight for it)
+const PAD=TW[0],SX=PAD.dir;
+const HK={deck:null};   // review hooks, inert until set: deck(q,V,tower,T,{P,D,RD,PD,k}) paints a roof seen from above (return true)   // (the lower sky park, the left tower's, 16 Nov 2026, the owner; SX mirrors the flight for it)
 
 /* ---------- the glide: slower above the shell, so the landing is seen whole ---------- */
 {const Z=window.FPAscent&&FPAscent.zones&&FPAscent.zones();if(Z){const i=Z.findIndex(z=>z[0]===452);if(i>=0)Z.splice(i,1,[452,456,2],[456,468,.42],[468,478,3.2]);}}
@@ -9340,6 +9936,10 @@ const HOV=[PAD.px,PD,H0+3.2];
 const STARTS={now:{V:26,A:[105*-SX,190,H0+27],B:[55*-SX,190,H0+27],C:[-10*-SX,80,H0+12]},
   new:{V:16,A:[38*-SX,105,H0+18],B:[12*-SX,105,H0+18],C:[-9*-SX,70,H0+9]}};
 let START=/#start-now/.test(location.hash)?'now':'new',ROUTE,TC,BRAKE,ARRIVE,YAW,DESC0,DESC,TOUCH,QUIET;
+// review hook (inert until FPSkyPark.pace() sets it; the owner, 28 Nov 2026: "we hover near the Skypark for too much time"): the
+// car's flight to the hover played faster (warp; the same curves, so nothing turns sudden), and a shorter hover and descent
+const PACE={warp:1,hover:1.2,desc:3.2};
+const mapT=x=>{const A1=ARRIVE/PACE.warp;return x<A1?x*PACE.warp:ARRIVE+(x-A1);};   // (the clock on screen, to the flight's own)
 function build(){const S0=STARTS[START];V0=S0.V;
 ROUTE=(()=>{const A=S0.A,B=S0.B,C=S0.C;   // the lane, then one wide arc into the final approach
   const dirC=HOV.map((v,j)=>v-C[j]),nC=Math.hypot(...dirC),uC=dirC.map(v=>v/nC);
@@ -9350,7 +9950,7 @@ ROUTE=(()=>{const A=S0.A,B=S0.B,C=S0.C;   // the lane, then one wide arc into th
   return{pts,tan,len,L:len[len.length-1],cruise:Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2])*.95};})();
 // distance along the route with time: the cruise at V0, then an even, minimum-jerk braking to rest at the hover point
 TC=ROUTE.cruise/V0;BRAKE=(()=>{const d=ROUTE.L-ROUTE.cruise;for(let D=d/V0;D<120;D+=.05){let ok=true;for(let k=0;k<=200&&ok;k++){const u=k/200,v=((1-18*u*u+32*u*u*u-15*u**4)*V0*D+(30*u*u-60*u**3+30*u**4)*d)/D;if(v<-1e-6||v>V0*1.001)ok=false;}if(ok)return D;}return d/V0*2;})();
-ARRIVE=TC+BRAKE;YAW=4;DESC0=ARRIVE+1.2;DESC=3.2;TOUCH=DESC0+DESC;QUIET=TOUCH+1.1;   // (seconds from the start)
+ARRIVE=TC+BRAKE;YAW=4;DESC0=ARRIVE+PACE.hover;DESC=PACE.desc;TOUCH=DESC0+DESC;QUIET=TOUCH+1.1;   // (seconds from the start)
 ANG_END=(()=>{const e=ROUTE.tan[ROUTE.tan.length-1];return Math.atan2(e[1],e[0]);})();}
 let ANG_END=0;build();
 const sAt=t=>{if(t<=TC)return V0*Math.max(0,t);const D=BRAKE,u=Math.min(1,(t-TC)/D),d=ROUTE.L-ROUTE.cruise;return ROUTE.cruise+(u-6*u**3+8*u**4-3*u**5)*V0*D+(10*u**3-15*u**4+6*u**5)*d;};
@@ -9399,10 +9999,11 @@ function drawCar(q,V,o,T,P=PEARL){const {X,Y,ppm,alt}=V,{p:PR}=CAR,L=o.L||CAR.L,
 function crown(q,V,t,T){const {X,Y,ppm,alt,H}=V,k=ppm(D),x0=X(t.x0,D),x1=X(t.x1,D),yf=Y(t.fb,D),yd=Y(t.deck,D);
   if(yf<-k*30||Y(t.deck+RAIL,D)>H+k*2)return false;
   if(alt>t.deck){const P=(x,d)=>[X(x,d),Y(t.deck,d)];poly(q,'#12141b',[P(t.x0,D),P(t.x1,D),P(t.x1,RD),P(t.x0,RD)]);   // the roof, seen from above
+    if(HK.deck&&HK.deck(q,V,t,T,{P,D,RD,PD,k})){}else{   // (a review module may paint the roof and its pad instead: FPSkyPark.hooks({deck}))
     q.strokeStyle='rgba(150,160,190,.16)';q.lineWidth=1;for(let d=D+1.6;d<RD;d+=1.6){q.beginPath();q.moveTo(...P(t.x0,d));q.lineTo(...P(t.x1,d));q.stroke();}
     const R=(xa,xb,da,db)=>{q.beginPath();q.moveTo(...P(xa,da));q.lineTo(...P(xb,da));q.lineTo(...P(xb,db));q.lineTo(...P(xa,db));q.closePath();};
     q.fillStyle='#0b0c11';R(t.px-3.3,t.px+3.3,PD-1.7,PD+1.7);q.fill();q.strokeStyle='rgba(236,196,120,.4)';q.lineWidth=Math.max(1,k*.04);R(t.px-3.3,t.px+3.3,PD-1.7,PD+1.7);q.stroke();   // the pad
-    q.beginPath();for(let i=0;i<=28;i++){const an=i/28*TAU,p=P(t.px+Math.cos(an)*1.5,PD+Math.sin(an)*1.5);i?q.lineTo(...p):q.moveTo(...p);}q.stroke();}
+    q.beginPath();for(let i=0;i<=28;i++){const an=i/28*TAU,p=P(t.px+Math.cos(an)*1.5,PD+Math.sin(an)*1.5);i?q.lineTo(...p):q.moveTo(...p);}q.stroke();}}
   {const g=q.createLinearGradient(0,yd,0,yf);g.addColorStop(0,'#1a1d26');g.addColorStop(1,'#0d0f15');q.fillStyle=g;q.fillRect(x0,yd,x1-x0,yf-yd);   // the crown's face
     for(let a=t.fb+.45;a<t.deck-.2;a+=.45){const y=Y(a,D);q.fillStyle='rgba(150,118,74,.55)';q.fillRect(x0,y,x1-x0,Math.max(1,k*.06));q.fillStyle='rgba(0,0,0,.35)';q.fillRect(x0,y+Math.max(1,k*.06),x1-x0,Math.max(1,k*.05));}
     q.fillStyle='rgba(255,226,170,.75)';q.fillRect(x0,yf-Math.max(1,k*.06),x1-x0,Math.max(1,k*.06));q.fillStyle='rgba(235,242,255,.85)';q.fillRect(x0,yd,x1-x0,Math.max(1,k*.05));
@@ -9445,15 +10046,16 @@ let lastT=0,lastAlt=null;
 const front=LF.front;
 LF.front=(q,V)=>{front(q,V);const T=V.T;lastT=T;
   if(V.alt<451||(lastAlt!==null&&V.alt<lastAlt-3))t0=null;lastAlt=V.alt;   // (below the shell's roof, or replayed: it starts afresh)
-  if(t0===null&&V.alt>=452.5)t0=T;const t=t0===null?-1:T-t0;
+  if(t0===null&&V.alt>=452.5)t0=T;const tr=t0===null?-1:T-t0,t=tr<0?-1:mapT(tr);
   const shown=TW.map(tw=>crown(q,V,tw,T));
   let pulse=0;if(shown[PAD.i]&&t>=0)pulse=pulses(q,V,PAD,T,t-(TOUCH+.3));
-  if(t>=0&&START==='new'){q.save();behindTowers(q,V);for(const c of laneCars(t))if(V.Y(c.o.a,c.o.d)<V.H)drawCar(q,V,c.o,T,c.P);q.restore();}   // (the lanes: always beyond the towers)
+  if(t>=0&&START==='new'){q.save();behindTowers(q,V);for(const c of laneCars(tr))if(V.Y(c.o.a,c.o.d)<V.H)drawCar(q,V,c.o,T,c.P);q.restore();}   // (the lanes: always beyond the towers)
   if(t>=0){const o=pose(t);if(V.Y(o.a,o.d)<V.H+V.ppm(o.d)*4){if(o.d>RD){q.save();behindTowers(q,V);drawCar(q,V,o,T);q.restore();}else drawCar(q,V,o,T);}
     const hgt=o.a-PAD.deck,w=o.thr*(1-cl(hgt/5));if(w>.02){const k=V.ppm(PD),ydk=V.Y(PAD.deck,PD),cxs=V.X(o.x,o.d);   // its fans' downwash on the roof
       for(let m=0;m<9;m++){const f=(T*1.4+m/9)%1,s=m%2?1:-1,r=k*(1.2+f*5);q.fillStyle=`rgba(200,214,236,${.15*w*(1-f)})`;q.beginPath();q.ellipse(cxs+s*k*(1+f*4.2),ydk-k*(.15+f*.4),r,r*.28,0,0,TAU);q.fill();}}}
   TW.forEach((tw,i)=>{if(shown[i])rail(q,V,tw,T,i===PAD.i?pulse:0);});};
-window.FPSkyPark={setStart(v){START=v==='now'?'now':'new';build();t0=lastT;},get start(){return START;},poseAt:t=>pose(t),times:()=>({cruiseEnds:+TC.toFixed(1),hover:+ARRIVE.toFixed(1),touchdown:+TOUCH.toFixed(1)}),land(){t0=lastT;},state(){const t=t0===null?-1:lastT-t0;return{started:t0!==null,t:+t.toFixed(1),landed:t>=TOUCH,pulsing:t>=TOUCH+.3};}};
+window.FPSkyPark={hooks(o){Object.assign(HK,o||{});},towers:()=>TW,setStart(v){START=v==='now'?'now':'new';build();t0=lastT;},get start(){return START;},poseAt:t=>pose(t),times:()=>({cruiseEnds:+TC.toFixed(1),hover:+ARRIVE.toFixed(1),touchdown:+TOUCH.toFixed(1)}),land(){t0=lastT;},state(){const t=t0===null?-1:mapT(lastT-t0);return{started:t0!==null,t:+t.toFixed(1),landed:t>=TOUCH,pulsing:t>=TOUCH+.3,sinceTouch:t0===null?null:+(t-TOUCH).toFixed(2)};},
+  pace(o){Object.assign(PACE,o||{warp:1,hover:1.2,desc:3.2});build();},touchdownOnScreen:()=>+(TOUCH-ARRIVE+ARRIVE/PACE.warp).toFixed(1)};
 })();
 
 /* ===== scenes/penthouse/room1/ascent-club.js ===== */
@@ -12162,6 +12764,329 @@ setInterval(()=>{if(!LFT||!MSG)return;const want=kcOn&&kcAbove(),has=LFT.classLi
 window.FPKangClear={get on(){return kcOn;},set(v){kcOn=!!v;if(LFT)LFT.classList.toggle('clearpad',kcOn&&kcAbove());}};
 }
 
+/* ===== scenes/penthouse/room1/surfaces.js ===== */
+/* False Parallel scene · penthouse / Room 1: finished surfaces (review module, 28 Nov 2026; the audit's "some surfaces are
+   unfinished", the owner: "Let's do the mockups for number 3"). It uses two review hooks and changes no other file:
+   FPSkyPark.hooks({deck}) in ascent-skypark.js and FPSkyline.set({nearFace}) in skyline.js. Inert until FPSurfaces.set(...). In the game since 28 Nov 2026 (the owner: "This
+   is good. Approved."): in the bundle room1-full, switched on by core/features.js.
+   - pads (the roofs): the climate shell's roof, the wide plane between the towers as the capsule climbs out of the shell,
+     was a dark gradient with a few seam lines; now its huge panels are each a shade apart, it is wet and mirrors the city
+     above its rim, its seams leak the night's light, two lit service walkways run out to the rim, and rain rings open on it.
+     And the two sky park roofs, seen from above as the capsule rises past them, were flat dark slabs with a thin gold
+     outline. Now: concrete panels with seams, each a slightly different tone; the roof wet with rain, mirroring the city
+     above it (the frame's own light, flipped and softened, strongest at the far edge, as wet ground is at a low angle), with
+     rain rings opening on it; and landing markings painted in the roof's plane: a dashed landing box, a gold touchdown ring,
+     approach chevrons from the canyon side, the deck's number, and a row of small edge lights.
+   - windows: the three towers just outside the glass (the ride passes them on the way up, and the lobby looks at them) shared
+     one window grid and colour, and in the ride each tower's lower floors repeated the same lit pattern every 480 px. Now
+     each tower has its own facade: homes (the left tower: small windows, warm and cool, some with blinds half down, a TV's
+     blue), offices (the right: ribbon windows, lit in runs along a floor, a few floors fully lit), and a fin wall (the far
+     one, by the hallway window: tall narrow slits between vertical fins). Which windows are lit is worked out per window,
+     floor by floor, all the way down, so nothing repeats; busier floors and quieter ones; a few windows switch on and off. */
+(()=>{
+const SP=window.FPSkyPark,SK=window.FPSkyline;   // (and window.FPShell.hooks({roof}) in ascent-shell.js)
+const on={pads:false,windows:false},calls={deck:0,roof:0,face:0};   // (calls: for tools/playtest.py)
+const h3=(a,b,c)=>{let x=Math.imul(a|0,0x9E3779B1)^Math.imul(b|0,0x85EBCA77)^Math.imul(c|0,0xC2B2AE3D);x^=x>>>15;x=Math.imul(x,0x2C1B3C6D);x^=x>>>12;x=Math.imul(x,0x297A2D39);x^=x>>>15;return (x>>>0)/4294967296;};
+const now=()=>performance.now()/1000;
+const RC=document.createElement('canvas'),RX=RC.getContext('2d');   // (the shell roof's reflection, small)
+
+/* ---------- the sky park's roofs ---------- */
+function deck(q,V,t,T,o){calls.deck++;const {P,D,RD,PD}=o,k=V.ppm(D);
+  const corners=[P(t.x0,D),P(t.x1,D),P(t.x1,RD),P(t.x0,RD)];
+  const path=()=>{q.beginPath();corners.forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.closePath();};
+  const yN=Math.max(corners[0][1],corners[1][1]),yF=Math.min(corners[2][1],corners[3][1]),xL=Math.min(corners[0][0],corners[3][0]),xR=Math.max(corners[1][0],corners[2][0]);
+  if(yN-yF<.5)return true;
+  q.save();path();q.clip();
+  // concrete panels, each its own tone (2.4 m across, 1.6 m deep), then their seams
+  for(let d=D,j=0;d<RD;d+=1.6,j++)for(let x=t.x0,i=0;x<t.x1;x+=2.4,i++){const v=h3(t.i+7,i,j),a=P(x,d),b=P(Math.min(t.x1,x+2.4),d),c=P(Math.min(t.x1,x+2.4),Math.min(RD,d+1.6)),e=P(x,Math.min(RD,d+1.6));
+    q.fillStyle=`rgba(${150+v*40|0},${150+v*40|0},${175+v*40|0},${.018+v*.03})`;q.beginPath();q.moveTo(a[0],a[1]);q.lineTo(b[0],b[1]);q.lineTo(c[0],c[1]);q.lineTo(e[0],e[1]);q.fill();}
+  // wet: the city above, mirrored in the roof (the frame drawn so far, flipped about the roof's far edge and softened)
+  try{const m=q.getTransform(),cv=q.canvas,h=yN-yF,sy0=yF-h*2.2;   // (the source: the band of frame above the roof, 2.2 times its height)
+    if(sy0>0&&m.b===0&&m.c===0){const xa=Math.max(xL,-m.e/m.a),xb=Math.min(xR,(cv.width-m.e)/m.a),sx=xa*m.a+m.e,sw=(xb-xa)*m.a,syy=sy0*m.d+m.f,sh=(yF-sy0)*m.d;
+      if(sw>2&&sh>2&&syy>=0){q.save();q.globalAlpha=.34;
+        q.translate(0,yF);q.scale(1,-1/2.2);q.translate(0,-yF);q.drawImage(cv,sx,syy,sw,sh,xa,sy0,xb-xa,yF-sy0);q.restore();}}}catch(e){}
+  {const g=q.createLinearGradient(0,yF,0,yN);g.addColorStop(0,'rgba(190,170,235,.10)');g.addColorStop(.35,'rgba(120,110,170,.05)');g.addColorStop(1,'rgba(8,9,14,.35)');q.fillStyle=g;q.fillRect(xL,yF,xR-xL,yN-yF);}   // sheen: brighter far, darker near
+  q.lineWidth=1;for(let d=D+1.6;d<RD;d+=1.6){const a=P(t.x0,d),b=P(t.x1,d);q.strokeStyle='rgba(0,0,0,.45)';q.beginPath();q.moveTo(a[0],a[1]);q.lineTo(b[0],b[1]);q.stroke();q.strokeStyle='rgba(200,210,235,.08)';q.beginPath();q.moveTo(a[0],a[1]+1);q.lineTo(b[0],b[1]+1);q.stroke();}
+  for(let x=t.x0+2.4;x<t.x1;x+=2.4){const a=P(x,D),b=P(x,RD);q.strokeStyle='rgba(0,0,0,.4)';q.beginPath();q.moveTo(a[0],a[1]);q.lineTo(b[0],b[1]);q.stroke();}
+  // rain rings opening on the wet roof
+  {const T0=now();for(let n=0;n<9;n++){const per=1.1+h3(t.i,n,3)*.9,ph=(T0/per+h3(t.i,n,4))%1,cyc=Math.floor(T0/per+h3(t.i,n,4)),x=t.x0+.6+h3(t.i,n,cyc)*(t.x1-t.x0-1.2),d=D+.4+h3(t.i,n+40,cyc)*(RD-D-.8),r=.12+ph*.55;
+    q.strokeStyle=`rgba(210,220,255,${(.32*(1-ph)).toFixed(3)})`;q.beginPath();for(let i=0;i<=16;i++){const an=i/16*Math.PI*2,p=P(x+Math.cos(an)*r,d+Math.sin(an)*r);i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]);}q.stroke();}}
+  // the markings, painted in the roof's plane (drawn in metres about the pad's centre)
+  const O=P(t.px,PD),ex=P(t.px+1,PD),ev=P(t.px,PD+1),ux=[ex[0]-O[0],ex[1]-O[1]],uv=[ev[0]-O[0],ev[1]-O[1]];
+  q.save();q.transform(ux[0],ux[1],uv[0],uv[1],O[0],O[1]);const px=1/Math.max(.001,Math.hypot(ux[0],ux[1]));
+  q.lineWidth=.09;q.strokeStyle='rgba(236,240,248,.55)';q.setLineDash([.55,.35]);q.strokeRect(-3.3,-1.7,6.6,3.4);q.setLineDash([]);   // the landing box
+  q.lineWidth=.16;q.strokeStyle='rgba(236,196,120,.85)';q.beginPath();q.arc(0,0,1.5,0,Math.PI*2);q.stroke();   // the touchdown ring
+  q.lineWidth=.06;q.strokeStyle='rgba(236,196,120,.55)';q.beginPath();q.arc(0,0,1.12,0,Math.PI*2);q.stroke();
+  q.lineWidth=.07;q.strokeStyle='rgba(236,240,248,.5)';for(const [a,b] of [[-.35,0],[.35,0]]){q.beginPath();q.moveTo(a*1,0);q.lineTo(b*1,0);q.stroke();}q.beginPath();q.moveTo(0,-.35);q.lineTo(0,.35);q.stroke();
+  {const s=-t.dir;q.fillStyle='rgba(236,196,120,.55)';for(let n=0;n<3;n++){const cx=s*(2.05+n*.42);q.beginPath();q.moveTo(cx+s*.16,-.42);q.lineTo(cx-s*.16,0);q.lineTo(cx+s*.16,.42);q.lineTo(cx+s*.3,.42);q.lineTo(cx-s*.02,0);q.lineTo(cx+s*.3,-.42);q.closePath();q.fill();}}   // approach chevrons, from the canyon
+  q.save();q.scale(.1,-.1);q.font='700 9px system-ui,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle='rgba(236,240,248,.6)';q.fillText(t.i?'02':'01',t.dir<0?-24:24,-12);q.restore();   // the deck's number, readable from the front
+  for(let i=0;i<=8;i++){const x=-3.3+i*6.6/8;for(const y of [-1.7,1.7]){q.fillStyle='rgba(255,226,170,.85)';q.beginPath();q.arc(x,y,.07,0,Math.PI*2);q.fill();}}   // edge lights
+  q.restore();
+  for(let i=0;i<=8;i++){const x=t.px-3.3+i*6.6/8;for(const d of [PD-1.7,PD+1.7]){const p=P(x,d),r=Math.max(1.2,k*.12);const g=q.createRadialGradient(p[0],p[1],0,p[0],p[1],r*2.4);g.addColorStop(0,'rgba(255,214,140,.35)');g.addColorStop(1,'rgba(255,214,140,0)');q.fillStyle=g;q.fillRect(p[0]-r*2.4,p[1]-r*2.4,r*4.8,r*4.8);}}
+  void px;q.restore();
+  // the front edge: a fine hazard line along the drop
+  {const a=P(t.x0,D+.12),b=P(t.x1,D+.12);q.strokeStyle='rgba(236,196,120,.35)';q.lineWidth=Math.max(1,k*.05);q.setLineDash([Math.max(2,k*.25),Math.max(2,k*.25)]);q.beginPath();q.moveTo(a[0],a[1]);q.lineTo(b[0],b[1]);q.stroke();q.setLineDash([]);}
+  return true;}
+
+
+/* ---------- the climate shell's roof, seen from above as the capsule climbs out of it ---------- */
+function shellRoof(q,V,o){calls.roof++;const {W,H,X,Y,alt}=V,{ROOF,D,COLW,yr}=o,ROWH=41,T0=now();
+  if(yr>=H)return true;
+  // its panels, each a shade apart (60 by 41 m)
+  for(let d=D,j=0;d>4;d-=ROWH,j++){const dn=Math.max(4,d-ROWH),ya=Y(ROOF,d),yb=Math.min(H+2,Y(ROOF,dn));if(ya>H)break;
+    for(let x=-660,i=0;x<660;x+=COLW,i++){const v=h3(31,i,j),a=X(x,d),b=X(x+COLW,d),c=X(x+COLW,dn),e=X(x,dn);if(Math.max(a,b,c,e)<0||Math.min(a,b,c,e)>W)continue;
+      q.fillStyle=v<.5?`rgba(0,0,0,${(.05+v*.12).toFixed(3)})`:`rgba(150,165,205,${((v-.5)*.03).toFixed(3)})`;q.beginPath();q.moveTo(a,ya);q.lineTo(b,ya);q.lineTo(c,yb);q.lineTo(e,yb);q.fill();}}
+  // wet: the city mirrored in it about the rim, and its brightest lights drawn out toward you in streaks, fading as they come
+  try{const m=q.getTransform(),cv=q.canvas,h=H-yr,sy0=Math.max(0,yr-h*.8);   // (copied small and drawn back large: soft, and cheap)
+    if(m.b===0&&m.c===0&&yr-sy0>4){const sh=(yr-sy0)*m.d,ow=Math.max(8,cv.width/6|0),oh=Math.max(4,sh/6|0);if(RC.width!==ow||RC.height!==oh){RC.width=ow;RC.height=oh;}
+      RX.clearRect(0,0,ow,oh);RX.drawImage(cv,0,sy0*m.d+m.f,cv.width,sh,0,0,ow,oh);const dx=-m.e/m.a,dw=cv.width/m.a;
+      q.save();q.globalAlpha=.42;q.translate(0,yr);q.scale(1,-1);q.translate(0,-yr);q.drawImage(RC,0,0,ow,oh,dx,sy0,dw,yr-sy0);q.restore();
+      q.save();q.globalCompositeOperation='lighter';q.globalAlpha=.26;q.translate(0,yr);q.scale(1,-2.1);q.translate(0,-yr);q.drawImage(RC,0,0,ow,oh,dx,sy0,dw,yr-sy0);q.restore();}}catch(e){}
+  {const g=q.createLinearGradient(0,yr,0,H);g.addColorStop(0,'rgba(6,8,13,0)');g.addColorStop(.55,'rgba(6,8,13,.25)');g.addColorStop(1,'rgba(6,8,13,.65)');q.fillStyle=g;q.fillRect(0,yr,W,H-yr);}
+  // the seams, leaking the night's silver light from inside
+  q.save();q.globalCompositeOperation='lighter';q.lineWidth=1;
+  for(let d=D;d>4;d-=ROWH){const y=Y(ROOF,d);if(y>H)break;q.strokeStyle=`rgba(170,195,255,${(.05+.03*Math.sin(d)).toFixed(3)})`;q.beginPath();q.moveTo(0,y);q.lineTo(W,y);q.stroke();}
+  for(let x=-660;x<=660;x+=COLW){q.strokeStyle='rgba(170,195,255,.035)';q.beginPath();q.moveTo(X(x,D),yr);q.lineTo(X(x,6),Y(ROOF,6));q.stroke();}
+  // two service walkways running out to the rim, lit every 8 m
+  for(const wx of [-150,150])for(let d=D-4;d>8;d-=8){const y=Y(ROOF,d);if(y>H+4)break;const x=X(wx,d),r=Math.max(.8,V.ppm(d)*.35),g=q.createRadialGradient(x,y,0,x,y,r*3);
+    g.addColorStop(0,'rgba(255,200,130,.5)');g.addColorStop(1,'rgba(255,200,130,0)');q.fillStyle=g;q.fillRect(x-r*3,y-r*3,r*6,r*6);}
+  q.restore();
+  // rain rings opening on it, nearer ones larger
+  {const flat=Math.max(.06,Math.min(1,(alt-ROOF)/60));for(let n=0;n<40;n++){const per=.9+h3(77,n,1)*.8,ph=(T0/per+h3(77,n,2))%1,cyc=Math.floor(T0/per+h3(77,n,2)),d=8+Math.pow(h3(77,n,cyc),1.6)*(D-8),x=-260+h3(78,n,cyc)*520,
+    sx=X(x,d),sy=Y(ROOF,d);if(sy<yr||sy>H||sx<0||sx>W)continue;const r=V.ppm(d)*(.15+ph*.6);q.strokeStyle=`rgba(200,215,255,${(.26*(1-ph)).toFixed(3)})`;q.lineWidth=1;q.beginPath();q.ellipse(sx,sy,r,Math.max(.5,r*flat*.6),0,0,Math.PI*2);q.stroke();}}
+  return true;}
+
+/* ---------- the near towers' faces ---------- */
+const STYLE=['homes','offices','fins'];
+function face(c,t,ti,y0,BOT,FLOOR){calls.face++;const st=STYLE[ti]||'homes',T0=now();
+  let ya=y0,yb=BOT;try{const m=c.getTransform();if(m.d>0){ya=Math.max(y0,(-m.f)/m.d-20);yb=Math.min(BOT,(c.canvas.height-m.f)/m.d+20);}}catch(e){}
+  const f0=Math.max(0,Math.floor((ya-(y0+8))/16)),f1=Math.ceil((yb-(y0+8))/16);
+  const busy=f=>.35+1.3*h3(ti+50,f,1)*h3(ti+60,Math.floor(f/5),2);   // some floors busier than others, in loose bands
+  const flick=(a,b)=>{const v=h3(ti+90,a,b);if(v>.035)return 0;const per=18+v*600;return Math.floor(T0/per+v*7)%2;};   // a few switch on and off
+  if(st==='homes'){
+    c.fillStyle='rgba(150,170,220,.07)';for(let f=f0;f<=f1;f++)c.fillRect(t.x,y0+8+f*16,t.w,1);
+    c.fillStyle='rgba(150,170,220,.035)';for(let x=t.x+7;x<t.x+t.w;x+=14)c.fillRect(x,y0,1,BOT-y0);
+    for(let f=f0;f<=f1;f++){const y=y0+12+f*16,p=.15*busy(f);for(let i=0,x=t.x+4;x<t.x+t.w-8;x+=14,i++){let v=h3(ti,i,f);const lit=(v<p)!==!!flick(i,f);if(!lit)continue;v=h3(ti+3,i,f);
+      if(v<.58){c.fillStyle='rgba(255,207,138,.32)';c.fillRect(x,y,8,7);}
+      else if(v<.74){c.fillStyle='rgba(255,196,120,.34)';c.fillRect(x,y,8,3);c.fillStyle='rgba(255,207,138,.13)';c.fillRect(x,y+3,8,4);}   // blinds half down
+      else if(v<.88){c.fillStyle='rgba(190,215,255,.26)';c.fillRect(x,y,8,7);}
+      else if(v<.95){const b=.18+.1*Math.sin(T0*(2+v*5)+i*f);c.fillStyle=`rgba(110,150,255,${b.toFixed(3)})`;c.fillRect(x,y,8,7);}   // a TV's blue
+      else{c.fillStyle='rgba(255,207,138,.12)';c.fillRect(x,y,8,7);}}}
+    return true;}
+  if(st==='offices'){
+    for(let f=f0;f<=f1;f++){const y=y0+8+f*16;c.fillStyle='rgba(150,170,220,.06)';c.fillRect(t.x,y,t.w,1);c.fillStyle='rgba(150,170,220,.04)';c.fillRect(t.x,y+11,t.w,1);}   // slab and sill
+    c.fillStyle='rgba(4,5,9,.55)';for(let x=t.x+6;x<t.x+t.w;x+=7)c.fillRect(x,y0,1,BOT-y0);   // mullions, close set
+    for(let f=f0;f<=f1;f++){const y=y0+10+f*16,full=h3(ti+5,f,9)<.05,p=full?1:.2*busy(f),n=Math.floor((t.w-8)/7);
+      let i=0;while(i<n){const runLit=full||h3(ti,i,f)<p,len=full?n:1+Math.floor(h3(ti+1,i,f)*(runLit?6:4));
+        if(runLit!==!!flick(i,f)){const x=t.x+4+i*7,w=Math.min(len,n-i)*7-1;c.fillStyle=full?'rgba(215,232,255,.3)':h3(ti+2,i,f)<.8?'rgba(200,225,255,.22)':'rgba(255,214,160,.2)';c.fillRect(x,y,w,8);}
+        i+=len;}}
+    return true;}
+  // fins: vertical fins every 10 px, tall narrow slits between them, lit in short vertical runs (stairs and corridors)
+  c.fillStyle='rgba(170,185,225,.06)';for(let x=t.x+5;x<t.x+t.w;x+=10)c.fillRect(x,y0,2,BOT-y0);
+  c.fillStyle='rgba(150,170,220,.04)';for(let f=f0;f<=f1;f++)c.fillRect(t.x,y0+8+f*16,t.w,1);
+  for(let f=f0;f<=f1;f++){const y=y0+10+f*16;for(let i=0,x=t.x+8;x<t.x+t.w-6;x+=10,i++){const col=h3(ti+8,i,0)<.12,v=h3(ti,i,f);const lit=(col?h3(ti+9,i,Math.floor(f/6))<.6:v<.13*busy(f))!==!!flick(i,f);
+    if(!lit)continue;c.fillStyle=col?'rgba(200,225,255,.24)':h3(ti+4,i,f)<.75?'rgba(255,207,138,.3)':'rgba(255,207,138,.14)';c.fillRect(x,y,4,12);}}
+  return true;}
+
+function set(o){Object.assign(on,o||{});SP&&SP.hooks&&SP.hooks({deck:on.pads?deck:null});window.FPShell&&FPShell.hooks&&FPShell.hooks({roof:on.pads?shellRoof:null});SK&&SK.set&&SK.set({nearFace:on.windows?face:null});}
+window.FPSurfaces={set,get on(){return Object.assign({},on);},calls:()=>Object.assign({},calls)};
+})();
+
+/* ===== scenes/penthouse/room1/polish.js ===== */
+/* False Parallel scene · penthouse / Room 1: the audit's remaining visual work (review module, 27 Nov 2026; the owner: "Go ahead with
+   all"). Joined last before boot.js in the bundles room1-polish and room1-full (in the game since 28 Nov 2026, the owner approved
+   the Polish Review; core/features.js turns every part on; the title's line reads "A Bleach Production"), with polish.css.
+   Each part is inert until FPPolish.set(name, on):
+   - grade: the ride's grade keeps the violet palette and its 45% colour, but no longer lifts the blacks or takes the light
+     down 12%: a filmic S-curve, blacks near 3%, light at full. glow: bright light blooms (the ride and the lobby's skyline)
+   - plan: the floor plan on the glass, readable: a darker plate, lines two to three times as thick, labels 60% larger, a
+     bright head as each wall draws itself
+   - closeups: the service box and the stairs door larger in their close-ups, all three close-ups with a rim of the hall's
+     light and a contact shadow on the wall
+   - cards: the door log and the end card in the Canopy's style (glass, a gold line, slots that glow, cards that snap in with
+     a pulse, the end card's numbers counting up); and the door log's cards say facts, not conclusions
+   - title: a title screen with key art (Block A17 in the rain), a logo, a small menu, and the game's buttons hidden until
+     you begin
+   - small: a glint that runs round what you can use instead of a dashed box; softer, rounder rain bokeh in the lobby
+   - skypark (28 Nov 2026, the owner: "we hover near the Skypark for too much time"): the car's flight to its hover 15% quicker,
+     its hover before descending 0.5 s (was 1.2) and its descent 2.6 s (was 3.2), so it touches down at about 11 s (was 13.6);
+     and the capsule's slow glide past the pad lasts only until two seconds after touchdown, then eases back to its climb
+     over two seconds, so the pad drops away below with its gold rings still pulsing across the roof
+   - input: Skip the ride with two taps (or Esc), not a hold; every hotspot reachable and usable by keyboard with a visible
+     focus; a gamepad moves between them (stick or pad), A uses, B goes back, X looks through the Canopy, Y asks Kang */
+(()=>{
+const $$=s=>document.querySelector(s),R=document.documentElement,RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const parts={},on={};
+window.FPPolish={parts,on,set(name,v){if(!parts[name])return;on[name]=!!v;R.classList.toggle('pol-'+name,!!v);parts[name](!!v);},names:()=>Object.keys(parts)};
+
+/* ---------- grade: the violet palette, with blacks and light restored ---------- */
+{const A=window.FPAscent;const ns='http://www.w3.org/2000/svg';
+  const W=[.2126,.7152,.0722],TINT=[41,39,56].map(v=>v/40.6),KEEP=.45,GAIN=1,LIFT=[.004,.005,.011];
+  const matrix=k=>{const m=[];for(let r=0;r<3;r++){for(let c=0;c<3;c++){const g=(KEEP*(r===c?1:0)+(1-KEEP)*TINT[r]*W[c])*GAIN;m.push((1-k)*(r===c?1:0)+k*g);}m.push(0,k*LIFT[r]);}m.push(0,0,0,1,0);return m.map(v=>+v.toFixed(4)).join(' ');};
+  const svg=document.createElementNS(ns,'svg');svg.setAttribute('width','0');svg.setAttribute('height','0');svg.setAttribute('aria-hidden','true');svg.style.position='absolute';
+  [.25,.5,.75,1].forEach((k,i)=>{const f=document.createElementNS(ns,'filter');f.id='fp-pol-'+i;f.setAttribute('color-interpolation-filters','sRGB');
+    const cm=document.createElementNS(ns,'feColorMatrix');cm.setAttribute('type','matrix');cm.setAttribute('values',matrix(k));f.appendChild(cm);
+    const ct=document.createElementNS(ns,'feComponentTransfer');   // a filmic S: shadows down, highlights kept, the brightest light slightly warm as before
+    [['R',[0,.15,.5,.84,1]],['G',[0,.15,.5,.83,.985]],['B',[0,.16,.5,.8,.95]]].forEach(([ch,v])=>{const fn=document.createElementNS(ns,'feFunc'+ch);fn.setAttribute('type','table');
+      fn.setAttribute('tableValues',v.map((x,j)=>((1-k)*j/4+k*x).toFixed(3)).join(' '));ct.appendChild(fn);});f.appendChild(ct);svg.appendChild(f);});
+  (document.body||R).appendChild(svg);
+  const pick=k=>k<.12?'':`url(#fp-pol-${Math.min(3,Math.round(k*4)-1)})`,sm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
+  const baseK=alt=>alt>=452?0:1-sm(270,288,alt);
+  const grade={base(g,cv,V){const k=baseK(V.alt);if(k<.12)return;g.save();g.setTransform(1,0,0,1,0,0);g.filter=pick(k);g.globalCompositeOperation='copy';g.drawImage(cv,0,0);g.restore();
+      const hy=V.Y(V.alt,6000),h=V.H*.38;if(hy>-h&&hy<V.H+h){g.save();g.globalCompositeOperation='screen';const gr=g.createLinearGradient(0,hy-h,0,hy+h);
+        gr.addColorStop(0,'rgba(88,74,128,0)');gr.addColorStop(.5,`rgba(88,74,128,${.26*k})`);gr.addColorStop(1,'rgba(88,74,128,0)');g.fillStyle=gr;g.fillRect(0,hy-h,V.W,h*2);g.restore();}},
+    layer(){return pick(1);}};
+  // the glow: bright light blooms. A quarter-size copy of the picture keeps only what is bright, blurs it and lays it back over it
+  const blooms=[];
+  function bloomOver(src){if(!src)return null;const o=document.createElement('canvas');o.className='pol-bloom';o.setAttribute('aria-hidden','true');src.after(o);
+    const g=o.getContext('2d');if(!('filter' in g)){o.remove();return null;}const b={src,o,g,last:0};blooms.push(b);return b;}
+  function tick(t){requestAnimationFrame(tick);if(!on.grade)return;
+    for(const b of blooms){if(t-b.last<33)continue;b.last=t;const s=b.src;if(!s.offsetWidth||!s.width)continue;
+      const w=Math.max(2,Math.round(s.width/4)),h=Math.max(2,Math.round(s.height/4));if(b.o.width!==w||b.o.height!==h){b.o.width=w;b.o.height=h;}
+      const st=b.o.style;st.left=s.offsetLeft+'px';st.top=s.offsetTop+'px';st.width=s.offsetWidth+'px';st.height=s.offsetHeight+'px';
+      b.g.clearRect(0,0,w,h);b.g.filter='brightness(.62) contrast(3.4) saturate(1.5) blur('+Math.max(2,w/160)+'px)';b.g.drawImage(s,0,0,w,h);b.g.filter='none';}}
+  let started=false;
+  parts.grade=v=>{if(A&&A.setGrade){if(v)A.setGrade(grade);else if(window.FPStyle)FPStyle.set(FPStyle.on);}
+    if(v&&!started){started=true;bloomOver($$('#liftCity'));bloomOver($$('.lobby-sky'));requestAnimationFrame(tick);}
+    blooms.forEach(b=>{b.o.hidden=!v;});};}
+
+/* ---------- plan: the floor plan, readable ---------- */
+{const FA=window.FPArrival;const plain=FA&&FA.paintPlan;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const rad=(g,x,y,r0,r1,stops)=>{const gr=g.createRadialGradient(x,y,r0,x,y,r1);stops.forEach(([o,c])=>gr.addColorStop(o,c));return gr;};
+  function paintPlan(g,w,h,o={}){const {bw,bh,bx,by,X,Wy}=FA.planGeom(w,h),u=clamp(o.draw??1,0,1),op=ease(clamp(o.open||0,0,1)),wk=ease(clamp(o.walk||0,0,1)),k=Math.max(1,h/720)*1.0;
+    const C='97,227,255';
+    const along=(pts,f)=>{let L=0;const seg=[];for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(l);L+=l;}let d=L*f;for(let i=0;i<seg.length;i++){if(d<=seg[i]){const t=d/seg[i];return[pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t];}d-=seg[i];}return pts[pts.length-1];};
+    const line=(pts,a=1,wd=1.4,head=false)=>{let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);g.save();g.setLineDash([L,L]);g.lineDashOffset=L*(1-u);
+      g.beginPath();g.moveTo(...pts[0]);for(const p of pts.slice(1))g.lineTo(...p);g.strokeStyle=`rgba(${C},${.95*a})`;g.lineWidth=wd*2.3*k;g.shadowColor=`rgba(${C},.9)`;g.shadowBlur=12*k;g.lineCap='round';g.lineJoin='round';g.stroke();g.restore();
+      if(head&&u>0&&u<1){const [hx,hy]=along(pts,u);g.save();g.globalCompositeOperation='lighter';g.fillStyle=rad(g,hx,hy,0,18*k,[[0,'rgba(235,252,255,.95)'],[.25,`rgba(${C},.7)`],[1,`rgba(${C},0)`]]);g.fillRect(hx-18*k,hy-18*k,36*k,36*k);g.restore();}};
+    // the plate: darker, larger, a soft edge
+    g.save();g.globalAlpha=clamp(u*3,0,1);const px=bx-bw*.07,py=by-bh*.62,pw=bw*1.14,ph=bh*2.0;g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=40*k;g.fillStyle='rgba(3,7,13,.86)';g.fillRect(px,py,pw,ph);g.shadowBlur=0;
+    g.strokeStyle=`rgba(${C},.45)`;g.lineWidth=1.2*k;g.strokeRect(px,py,pw,ph);
+    g.font=`600 ${Math.round(16*k)}px "Azeret Mono", ui-monospace, monospace`;g.fillStyle=`rgba(${C},1)`;g.fillText('PENTHOUSE · PRIVATE LOBBY',bx,by-bh*.32);
+    g.fillStyle='rgba(225,240,255,.75)';g.fillText('BLOCK A17',bx+bw-g.measureText('BLOCK A17').width,by-bh*.32);g.restore();
+    const D1=Wy+bh*.62,D2=Wy+bh*.36;
+    line([[X(0),Wy],[X(0),D1],[X(1440),D1],[X(1440),D2],[X(3500),D2],[X(3500),Wy]],1,1.4,true);
+    for(const [a,b] of [[1060,1150],[1390,1500],[2200,2424],[2752,3236],[3456,3500]])line([[X(a),Wy],[X(b),Wy]],1,2);
+    for(const [a,b] of [[0,1060],[1500,2200]]){line([[X(a),Wy-4*k],[X(b),Wy-4*k]],.75,1);line([[X(a),Wy+4*k],[X(b),Wy+4*k]],.75,1);}
+    if(u>.6){const a=clamp((u-.6)/.4,0,1);g.save();g.globalAlpha=a;g.strokeStyle=`rgba(${C},.7)`;g.lineWidth=1.6*k;g.setLineDash([4*k,4*k]);
+      for(const [x0,x1] of [[2424,2752],[3236,3456]]){const r=X(x1)-X(x0);g.beginPath();g.moveTo(X(x0),Wy);g.lineTo(X(x0),Wy+r);g.arc(X(x0),Wy,r,Math.PI/2,0,true);g.stroke();}g.restore();}
+    const cx0=X(1150),cx1=X(1390),cy0=by+bh*.02;line([[cx0,Wy],[cx0,cy0+6*k],[cx0+6*k,cy0],[cx1-6*k,cy0],[cx1,cy0+6*k],[cx1,Wy]],.95,1.2);
+    const lw=(cx1-cx0)/2;g.save();g.globalAlpha=clamp((u-.5)*2,0,1);g.strokeStyle=`rgba(${C},1)`;g.lineWidth=3.6*k;g.shadowColor=`rgba(${C},.9)`;g.shadowBlur=10*k;g.beginPath();
+    g.moveTo(cx0-op*lw*.9,Wy);g.lineTo(cx0+lw-op*lw*.9,Wy);g.moveTo(cx0+lw+op*lw*.9,Wy);g.lineTo(cx1+op*lw*.9,Wy);g.stroke();g.restore();
+    g.save();g.globalAlpha=clamp((u-.55)/.45,0,1);g.font=`600 ${Math.round(16*k)}px "Azeret Mono", ui-monospace, monospace`;g.fillStyle='rgba(235,245,255,.95)';g.textAlign='center';
+    g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=6*k;
+    const lab=(t,x,y,sub)=>{g.fillText(t,x,y);if(sub){g.save();g.fillStyle='rgba(225,240,255,.72)';g.font=`500 ${Math.round(13*k)}px "Azeret Mono", ui-monospace, monospace`;g.fillText(sub,x,y+17*k);g.restore();}};
+    lab('LOBBY',X(530),Wy+bh*.34);lab('HALL',X(1900),Wy+bh*.22);lab('ELEVATOR',X(1270),by-bh*.08);
+    lab('YOON SEO-A',X(2588),Wy+bh*.2,'RESIDENCE');lab('EMERGENCY',X(3346),Wy+bh*.2,'STAIRS');g.textAlign='left';g.restore();
+    const yx=X(1270),yy=cy0+(Wy-cy0)*.5+(bh*.42)*wk,pulse=.6+.4*Math.sin(performance.now()/260);
+    if(u>.3){g.save();g.globalAlpha=clamp((u-.3)*3,0,1);g.fillStyle=rad(g,yx,yy,0,22*k,[[0,`rgba(255,188,64,${.6*pulse})`],[1,'rgba(255,188,64,0)']]);g.fillRect(yx-22*k,yy-22*k,44*k,44*k);
+      g.beginPath();g.arc(yx,yy,5*k,0,Math.PI*2);g.fillStyle='rgb(255,188,64)';g.fill();g.font=`700 ${Math.round(15*k)}px "Azeret Mono", ui-monospace, monospace`;
+      g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=6*k;g.fillText('YOU ARE HERE',yx+11*k,yy+5*k);g.restore();}
+    return{x:yx,y:yy};}
+  parts.plan=v=>{if(FA)FA.paintPlan=v?paintPlan:plain;};}
+
+/* ---------- closeups: bigger, lit at the edges, sitting on the wall (CSS) ---------- */
+parts.closeups=()=>{dispatchEvent(new Event('resize'));};
+
+/* ---------- cards: the door log and the end card in the Canopy's style; the log's cards as facts ---------- */
+{const FACTS={out:'01:58:52 · door opened from inside'};const was={};
+  const tiles=$$('#dlTiles');
+  const rewrite=()=>{if(!on.cards)return;tiles.querySelectorAll('[data-t]').forEach(b=>{const f=FACTS[b.dataset.t];if(f&&b.textContent!==f){was[b.dataset.t]=was[b.dataset.t]||b.textContent;b.textContent=f;}});
+    document.querySelectorAll('.dl-slot em').forEach(e=>{e.textContent='';});};
+  new MutationObserver(rewrite).observe(tiles,{childList:true,subtree:true,characterData:true});
+  // a card that lands snaps in with a pulse
+  new MutationObserver(ms=>{if(!on.cards)return;for(const m of ms){const s=m.target;if(s.classList&&s.classList.contains('dl-slot')&&s.classList.contains('ok')&&!s.dataset.pulsed){s.dataset.pulsed=1;s.classList.add('pol-snap');}}})
+    .observe($$('#doorLog'),{subtree:true,attributes:true,attributeFilter:['class']});
+  // the end card: its numbers count up as it opens
+  const end=$$('#endCard');
+  new MutationObserver(()=>{if(!on.cards||end.hidden||RM())return;end.querySelectorAll('.stats b').forEach(b=>{const t=b.textContent,m=/^(\d+):(\d+)$/.exec(t),n=m?(+m[1]*60+ +m[2]):(/^\d+$/.test(t)?+t:null);if(n===null)return;
+    const t0=performance.now(),dur=900+Math.min(600,n*4);const fmt=v=>m?`${String(Math.floor(v/60)).padStart(2,'0')}:${String(Math.floor(v%60)).padStart(2,'0')}`:String(Math.round(v));
+    const step=now=>{const f=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-f,3);b.textContent=fmt(n*e);if(f<1)requestAnimationFrame(step);else b.textContent=t;};requestAnimationFrame(step);});})
+    .observe(end,{attributes:true,attributeFilter:['hidden']});
+  parts.cards=v=>{if(v)rewrite();else{tiles.querySelectorAll('[data-t]').forEach(b=>{if(was[b.dataset.t])b.textContent=was[b.dataset.t];});document.querySelectorAll('.dl-slot em').forEach(e=>{e.textContent='drop here';});}};}
+
+/* ---------- title: key art, a logo, a small menu ---------- */
+{const intro=$$('#intro'),card=intro&&intro.querySelector('.card');
+  const art=document.createElement('canvas');art.className='pol-keyart';art.setAttribute('aria-hidden','true');
+  const logo=document.createElement('div');logo.className='pol-logo';logo.setAttribute('aria-hidden','true');logo.innerHTML='<i></i><i></i>';
+  const sub=document.createElement('p');sub.className='pol-sub';sub.textContent='Neo Seoul · Block A17 · 02:38';
+  let raf=0,drops=[],shot=null;
+  function paintCity(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');let s=17;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+    const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#07060d');sky.addColorStop(.55,'#1a1430');sky.addColorStop(1,'#3a2050');g.fillStyle=sky;g.fillRect(0,0,w,h);
+    // the city's haze, magenta and cyan, low
+    const hz=g.createRadialGradient(w*.3,h*1.05,0,w*.3,h*1.05,h*.8);hz.addColorStop(0,'rgba(255,60,170,.35)');hz.addColorStop(1,'rgba(255,60,170,0)');g.fillStyle=hz;g.fillRect(0,0,w,h);
+    const hz2=g.createRadialGradient(w*.85,h*1.1,0,w*.85,h*1.1,h*.7);hz2.addColorStop(0,'rgba(60,200,255,.25)');hz2.addColorStop(1,'rgba(60,200,255,0)');g.fillStyle=hz2;g.fillRect(0,0,w,h);
+    // three rows of towers, far to near, with lit windows
+    [[.55,'#120f1e',.35,.012],[.42,'#0c0a15',.5,.02],[.3,'#07060c',.7,.03]].forEach(([base,col,var_,win])=>{for(let x=-20;x<w;){const bw=w*(.03+rnd()*.05),bh=h*(base*(.5+rnd()*var_));
+      g.fillStyle=col;g.fillRect(x,h-bh,bw,bh);for(let yy=h-bh+6;yy<h-4;yy+=5)for(let xx=x+3;xx<x+bw-3;xx+=4)if(rnd()<win*14){g.fillStyle=rnd()<.7?'rgba(255,214,160,.55)':'rgba(170,220,255,.5)';g.fillRect(xx,yy,1.6,2.2);}x+=bw+w*.004;}});
+    // Block A17: tall, slender, its penthouse lit gold at the top
+    const tx=w*.64,tw=w*.11,top=h*.08;g.fillStyle='#05040a';g.beginPath();g.moveTo(tx,h);g.lineTo(tx+tw*.06,top+h*.05);g.lineTo(tx+tw*.5,top);g.lineTo(tx+tw*.94,top+h*.05);g.lineTo(tx+tw,h);g.closePath();g.fill();
+    g.strokeStyle='rgba(180,160,255,.18)';g.lineWidth=1;g.beginPath();g.moveTo(tx+tw*.5,top);g.lineTo(tx+tw*.5,h);g.stroke();
+    for(let yy=top+h*.1;yy<h;yy+=h*.012)for(let xx=tx+tw*.14;xx<tx+tw*.86;xx+=tw*.08)if(rnd()<.18){g.fillStyle='rgba(255,220,170,.35)';g.fillRect(xx,yy,tw*.04,h*.004);}
+    const pg=g.createLinearGradient(0,top+h*.05,0,top+h*.075);pg.addColorStop(0,'rgba(255,196,96,.95)');pg.addColorStop(1,'rgba(255,150,60,.6)');g.fillStyle=pg;g.fillRect(tx+tw*.12,top+h*.055,tw*.76,h*.016);
+    const pl=g.createRadialGradient(tx+tw*.5,top+h*.06,0,tx+tw*.5,top+h*.06,w*.12);pl.addColorStop(0,'rgba(255,190,90,.35)');pl.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=pl;g.fillRect(0,0,w,h);
+    g.fillStyle='rgba(255,60,90,.9)';g.beginPath();g.arc(tx+tw*.5,top-h*.004,2,0,7);g.fill();   // the aircraft light on its mast
+    return c;}
+  function frame(t){raf=requestAnimationFrame(frame);if(!on.title||intro.hidden)return;const w=art.width,h=art.height,g=art.getContext('2d');
+    if(!shot||shot.width!==w||shot.height!==h)shot=paintCity(w,h);
+    const z=RM()?1:1.04+.02*Math.sin(t/9000);g.setTransform(z,0,0,z,-(z-1)*w*.6,-(z-1)*h*.2);g.drawImage(shot,0,0);g.setTransform(1,0,0,1,0,0);
+    if(!drops.length)for(let i=0;i<260;i++)drops.push([Math.random()*w,Math.random()*h,.6+Math.random()*1.4]);
+    g.strokeStyle='rgba(190,200,255,.28)';g.lineWidth=1;g.beginPath();for(const d of drops){if(!RM()){d[0]-=d[2]*1.4;d[1]+=d[2]*9;if(d[1]>h){d[1]=-10;d[0]=Math.random()*w*1.2;}}g.moveTo(d[0],d[1]);g.lineTo(d[0]-d[2]*2,d[1]+d[2]*14);}g.stroke();}
+  function size(){art.width=Math.round(innerWidth*Math.min(1.5,devicePixelRatio||1));art.height=Math.round(innerHeight*Math.min(1.5,devicePixelRatio||1));drops=[];shot=null;}
+  addEventListener('resize',()=>{if(on.title)size();});
+  const note=intro&&intro.querySelector('.note'),noteWas=note?note.textContent:'';
+  parts.title=v=>{if(!intro)return;if(v){intro.prepend(art);card.prepend(logo);const t=card.querySelector('.title');t&&t.after(sub);size();if(!raf)raf=requestAnimationFrame(frame);if(note)note.textContent='A Bleach Production';}
+    else{art.remove();logo.remove();sub.remove();if(note)note.textContent=noteWas;}};}
+
+/* ---------- small: glints instead of dashed boxes; rounder, softer bokeh ---------- */
+parts.small=v=>{const K=window.FPSkyline;if(K&&K.set)K.set({bokehSoft:v});};
+
+/* ---------- skypark: the landing tighter, and no wait after it ---------- */
+{const SP=window.FPSkyPark,AZ=window.FPAscent&&FPAscent.zones&&FPAscent.zones(),zi=AZ?AZ.findIndex(z=>z[0]===456&&z[1]===468):-1,slow=zi>=0?AZ[zi][2]:.42,FAST=3.2;
+  let pacing=false,looping=false;
+  const sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+  function tick(){requestAnimationFrame(tick);if(!pacing||zi<0||!SP)return;const st=SP.state(),since=st.started&&st.sinceTouch!==null?st.sinceTouch:-99;
+    AZ[zi][2]=slow+(FAST-slow)*sm((since-2)/2);}
+  parts.skypark=v=>{pacing=v;if(SP&&SP.pace)SP.pace(v?{warp:1.15,hover:.5,desc:2.6}:null);if(!v&&zi>=0)AZ[zi][2]=slow;if(v&&!looping){looping=true;requestAnimationFrame(tick);}};}
+
+/* ---------- input: two taps or Esc to skip; keyboard and gamepad everywhere ---------- */
+{const sk=$$('#liftSkip');let armed=0;
+  const skipNow=()=>{sk.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));};
+  sk&&sk.addEventListener('pointerdown',e=>{if(!on.input)return;e.stopImmediatePropagation();e.preventDefault();const t=performance.now();
+    if(t-armed<3000){armed=0;sk.classList.remove('pol-armed');skipNow();return;}armed=t;sk.classList.add('pol-armed');const sp=sk.querySelector('span');if(sp){sp.dataset.was=sp.dataset.was||sp.textContent;sp.textContent='Tap again to skip';}
+    setTimeout(()=>{if(performance.now()-armed>=2900){sk.classList.remove('pol-armed');const s2=sk.querySelector('span');if(s2&&s2.dataset.was)s2.textContent=s2.dataset.was;armed=0;}},3000);},true);
+  addEventListener('keydown',e=>{if(!on.input)return;const lift=$$('#lift');
+    if(e.key==='Escape'&&lift&&!lift.hidden&&!lift.classList.contains('leaving')&&!lift.classList.contains('atkit')){e.preventDefault();e.stopImmediatePropagation();skipNow();return;}
+    // Enter or Space on anything that acts as a button but isn't one (the hall's places, the plates)
+    if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.tagName!=='BUTTON'){
+      e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}},true);
+  // the gamepad: move between what can be used, A to use it, B to go back, X to look through the Canopy, Y to ask Kang
+  const FOC='button:not([hidden]):not([disabled]),[tabindex="0"],[role="button"]';
+  const visible=el=>{const b=el.getBoundingClientRect();if(b.width<4||b.height<4||b.right<0||b.bottom<0||b.left>innerWidth||b.top>innerHeight)return false;const cs=getComputedStyle(el);
+    if(cs.visibility==='hidden'||cs.pointerEvents==='none'||+cs.opacity===0)return false;const x=b.left+b.width/2,y=b.top+b.height/2,top=document.elementFromPoint(Math.max(0,Math.min(innerWidth-1,x)),Math.max(0,Math.min(innerHeight-1,y)));
+    return!!top&&(el.contains(top)||top.contains(el)||top.closest&&top.closest('svg')===el.closest('svg'));};
+  function move(dx,dy){const cur=document.activeElement&&document.activeElement!==document.body?document.activeElement:null;const all=[...document.querySelectorAll(FOC)].filter(e=>!e.closest('.arrpanel')&&visible(e));if(!all.length)return;
+    if(!cur||!all.includes(cur)){all[0].focus({preventScroll:true});ring();return;}const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bd=1e9;
+    for(const e of all){if(e===cur)continue;const b=e.getBoundingClientRect(),bx=b.left+b.width/2-ax,by=b.top+b.height/2-ay,along=bx*dx+by*dy;if(along<=4)continue;const off=Math.abs(bx*dy-by*dx),d=along+off*2.2;if(d<bd){bd=d;best=e;}}
+    if(best){best.focus({preventScroll:true});ring();}}
+  const ring=()=>R.classList.add('pol-pad');addEventListener('pointerdown',()=>R.classList.remove('pol-pad'),true);
+  const press=sel=>{const el=typeof sel==='string'?$$(sel):sel;if(el&&visible(el)){el.click();return true;}return false;};
+  let prev=[],held={},rep=0;
+  function poll(t){requestAnimationFrame(poll);if(!on.input||!navigator.getGamepads)return;const gp=[...navigator.getGamepads()].find(Boolean);if(!gp)return;
+    const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),ax=gp.axes[0]||0,ay=gp.axes[1]||0;
+    const dir=b(14)||ax<-.55?[-1,0]:b(15)||ax>.55?[1,0]:b(12)||ay<-.55?[0,-1]:b(13)||ay>.55?[0,1]:null;
+    if(dir){if(!held.dir||t-rep>(held.first?380:150)){move(...dir);held.first=!held.dir;held.dir=1;rep=t;}}else held.dir=0;
+    const now=[0,1,2,3].map(b);const edge=i=>now[i]&&!prev[i];
+    if(edge(0)){const a=document.activeElement;if(a&&a!==document.body){ring();a.dispatchEvent(new MouseEvent('click',{bubbles:true}));if(a.tagName!=='BUTTON'&&a.getAttribute('role')!=='button')a.click&&a.click();}}
+    if(edge(1)){press('#vfBack')||press('#btnBack')||press('#closeBack')||press('#hintClose')||dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));}
+    if(edge(2))press('#cnp')||press('#vfBack');
+    if(edge(3))press('#btnHint');
+    prev=now;}
+  requestAnimationFrame(poll);
+  parts.input=v=>{if(!v){const sp=sk&&sk.querySelector('span');if(sp&&sp.dataset.was)sp.textContent=sp.dataset.was;sk&&sk.classList.remove('pol-armed');R.classList.remove('pol-pad');}};}
+})();
+
 /* ===== core/boot.js ===== */
 /* False Parallel core · boot
    Starts the room once every module has loaded, and keeps progress when the review page updates live.
@@ -12186,6 +13111,52 @@ window.claude?.hot?.ready?window.claude.hot.ready(startGame):startGame(window.cl
   const sync=()=>{b.textContent=(d.fullscreenElement||d.webkitFullscreenElement)?'Exit full':'Full screen';};
   b.onclick=()=>{try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{});}}catch(e){}};
   d.addEventListener('fullscreenchange',sync);d.addEventListener('webkitfullscreenchange',sync);})();
+</script>
+<script>
+/* False Parallel · UI scale (review module, 26 Nov 2026; the audit's V1, roadmap 1, approved to mock up by the owner).
+   The interface was drawn in fixed pixels for a laptop about 700 px tall, so on a 1080p screen and above it shrank into the
+   corners. This gives it one scale, --u, tied to the screen: 1 at 700 px tall and below (laptops and phones look as they
+   do today), 1.54 at 1080p, about 3 at 4K, held back on a narrow window so nothing runs off the side. The stylesheet
+   ui/ui-scale.css applies it to the interface only (buttons, Kang's messages, captions, hints, the Canopy, the cards);
+   the scenes already scale with the stage and are left alone. Inert until FPUIScale.set(true); on by default here. In the game since 28 Nov 2026 (the owner approved the UI Scale and
+   Mix page): included by the game's page, mockups/src/room1-full.page.html. */
+(function(){
+  const R=document.documentElement,BASE=700,WIDE=1120,MAX=3.1;
+  let on=true,sim=null;
+  const size=()=>sim||{w:innerWidth,h:innerHeight};
+  const scaleFor=(w,h)=>Math.max(1,Math.min(h/BASE,w/WIDE,MAX));
+  function apply(){const {w,h}=size(),u=on?scaleFor(w,h):1;
+    R.style.setProperty('--u',u.toFixed(3));R.classList.toggle('ui-scaled',on&&u>1.001);}
+  addEventListener('resize',apply);apply();
+  window.FPUIScale={
+    get on(){return on;},
+    set(v){on=!!v;apply();},
+    u:()=>parseFloat(R.style.getPropertyValue('--u'))||1,
+    scaleFor,
+    simulate(w,h){sim=w&&h?{w,h}:null;apply();}   // (for the review page: work out the scale for a screen of this size)
+  };
+})();
+
+</script>
+<script>
+/* False Parallel · the approved features, switched on (28 Nov 2026; the owner approved the three review pages, "Go ahead with
+   1, 2 and 3", and chose -24 LUFS, the lock you look under, The Watcher's old touch left unexplained, and the title line
+   "A Bleach Production"). Each part keeps its own module and its own switch; this file only turns them on in the game.
+   - The interface scaled to the screen (ui/ui-scale.js: on by itself) and the mix at about -24 LUFS (audio/src/loudness.js).
+   - Room 1: the quiet guide (guide-quiet.js), the owner's fixes (room1-fixes.js), the puzzles' second pass (room1-puzzles2.js).
+   - The polish (polish.js): grade and glow, the floor plan, close-ups, the door log and end card, the title, glints and bokeh,
+     input, and the sky park's pacing.
+   - Finished surfaces (surfaces.js; approved 28 Nov 2026, "This is good. Approved."): the shell's roof and the sky park's
+     roofs wet and finished, and each tower outside the glass with its own windows. */
+(()=>{const w=window;
+  try{w.FPAudio&&w.FPAudio.setLoudness&&w.FPAudio.setLoudness('console');}catch(e){}
+  w.FPGuideQuiet&&w.FPGuideQuiet.set(true);
+  w.FPRoom1Fixes&&w.FPRoom1Fixes.set({seal:true,outlines:true,stairs:true,sndcaps:true});
+  w.FPPuzzles2&&w.FPPuzzles2.set(true);
+  if(w.FPPolish)w.FPPolish.names().forEach(n=>w.FPPolish.set(n,true));
+  w.FPSurfaces&&w.FPSurfaces.set({pads:true,windows:true});
+})();
+
 </script>
 </body>
 </html>
