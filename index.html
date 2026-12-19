@@ -8135,6 +8135,7 @@ function person(q,x,y,k,o={}){if(FIG)return FIG(q,x,y,k,Object.assign({_p:1},o),
    o: {h, body, rim, legs, coat (hem height), gown, hood (rgb), hair: up|long|short, arm: down|wave|glass|guitar|behind, walk, ph, face (-1|1)} */
 let FIG=null;   // (a review page can draw people its own way: setFigure)
 let BRG=null;   // (a review page can draw who is on the market's footbridges its own way: setBridge)
+let DEP={luxe:null,bridge:null};   // (review hooks, 2 Dec 2026: the shell's set pieces and the market's footbridges drawn in depth: setDepth)
 function figure(q,x,y,k,o={}){if(FIG)return FIG(q,x,y,k,o,LM);
   if(LM)o=Object.assign({},o,{body:'#0c0b11',legs:'#0c0b11',sleeve:null,skin:null,sheen:o.gown?'#2e2034':undefined,hood:o.hood?o.hood.split(',').map(v=>Math.round(v*.62)).join(','):undefined});   // (light-first: a silhouette against the light)
   const h=(o.h||1.72)*k,ph=o.ph||0,f=o.face||1,body=o.body||'#16141c',rim=o.rim||'255,210,160',sw=o.walk?S(ph)*.07:0;
@@ -8433,7 +8434,7 @@ function hoverRow(q,V,a,d,cols,xs,seed){const {X,Y,ppm,T,H}=V,k=ppm(d);if(Y(a+1,
   q.restore();}
 function canyonLight(q,V,c){if(c.a>=60&&c.a<=150)return;hoverRow(q,V,c.a,38,[c.lights,'255,236,200',c.lights],[-13,13],c.a);}   // (the four that crossed the canyon, between the towers' side walls)
 function stringOf(q,V,s){const e=s.d<34?13*s.d/34:12.5;hoverRow(q,V,s.a,s.d,s.cols,[-e,e],s.a);}   // (in the market: only across the gap between the two towers, as you see it)
-function bridge(q,V,b){const {X,Y,ppm,T,dt,W,H}=V,k=ppm(b.d),y=Y(b.a,b.d);if(y<-k*5||y-k*5>H)return;const yr=Y(b.a+3.2,b.d),inC=b.d<=42,xa=inC?Math.max(0,X(-13,b.d)):0,xb=inC?Math.min(W,X(13,b.d)):W;   // (in the canyon it runs from side wall to side wall)
+function bridge(q,V,b){if(DEP.bridge&&DEP.bridge(q,V,b,{figure,BRG,LM}))return;const {X,Y,ppm,T,dt,W,H}=V,k=ppm(b.d),y=Y(b.a,b.d);if(y<-k*5||y-k*5>H)return;const yr=Y(b.a+3.2,b.d),inC=b.d<=42,xa=inC?Math.max(0,X(-13,b.d)):0,xb=inC?Math.min(W,X(13,b.d)):W;   // (in the canyon it runs from side wall to side wall)
   const g=q.createLinearGradient(0,yr,0,y);g.addColorStop(0,'rgba(255,170,90,.10)');g.addColorStop(1,'rgba(255,200,130,.22)');q.fillStyle=g;q.fillRect(xa,yr,xb-xa,y-yr);   // its warm interior
   for(const s of b.stalls){const sx=X(s.x,b.d),sw=k*3.2;q.fillStyle='rgba(255,210,150,.8)';q.fillRect(sx-sw/2,y-k*1.05,sw,k*1.0);q.fillStyle='rgba(60,36,24,.75)';q.fillRect(sx-sw/2,y-k*.45,sw,k*.4);   // a stall: its lit counter, its striped awning
     for(let i=0;i<6;i++){q.fillStyle=i%2?`rgba(${s.awn},.9)`:'rgba(250,245,235,.9)';q.beginPath();q.moveTo(sx-sw/2+i*sw/6,y-k*2.3);q.lineTo(sx-sw/2+(i+1)*sw/6,y-k*2.3);q.lineTo(sx-sw/2+(i+1)*sw/6,y-k*1.9);q.quadraticCurveTo(sx-sw/2+(i+.5)*sw/6,y-k*1.75,sx-sw/2+i*sw/6,y-k*1.9);q.closePath();q.fill();}
@@ -8459,7 +8460,7 @@ function elite(q,V){const {X,Y,ppm,T,dt,alt,W,H}=V;
    canyon, two pools stepping down with a waterfall between them, and the woman on her terrace; on the left-hand tower, a gallery
    with one painting in its face. Their fronts lie in the towers' face (34 m) and their floors run back into the building, so
    they move with it as you rise (scenes/TECHNIQUES.md). */
-function luxe(q,V){const {X,Y,ppm,T,alt,W,H}=V,L=window.FPLuxe,P=(xm,a,d)=>[X(xm,d),Y(a,d)],k=ppm(34),L2=D.lux,on=(a,up,down)=>{const y=Y(a,34);return y+k*down>0&&y-k*up<H;};
+function luxe(q,V){if(DEP.luxe&&DEP.luxe(q,V,{L:window.FPLuxe,lux:D.lux,figure}))return;const {X,Y,ppm,T,alt,W,H}=V,L=window.FPLuxe,P=(xm,a,d)=>[X(xm,d),Y(a,d)],k=ppm(34),L2=D.lux,on=(a,up,down)=>{const y=Y(a,34);return y+k*down>0&&y-k*up<H;};
   if(on(L2.garden,9,2)){L.plate(q,P,3,13.2,L2.garden,34,44);const h=4.6*k,yF=Y(L2.garden,34);L.garden(q,X(3,34),yF-h,X(13.2,34)-X(3,34),h,k,T,{seed:4,open:true,trees:[['maple',.24,1],['olive',.56,.9],['pine',.84,1]]});}
   if(on(L2.pool,6,11)){const yP=Y(L2.pool,34),yB=Y(L2.plunge,34),h2=2.4*k,h=4.2*k;
     L.plate(q,P,5,13.2,L2.plunge,34,42);L.pool(q,X(5,34),yB-h2+1.3*k,X(13.2,34)-X(5,34),h2,k,T,{open:true,canopy:false,swimmer:false,lounger:false});   // the plunge pool
@@ -8671,7 +8672,7 @@ function heroes(V){const {X,Y,ppm,alt,W,H}=V,r=[],add=(x0,y0,x1,y1,w=1)=>r.push(
   {const L2=D.lux;add(X(3,34),Y(L2.garden+5,34),X(13.2,34),Y(L2.garden,34),1);add(X(3,34),Y(L2.pool+3.4,34),X(13.2,34),Y(L2.plunge,34),1);   // the garden; the pools and their waterfall
     add(X(-24,34),Y(L2.gallery+7.2,34),X(-13,34),Y(L2.gallery,34),.8);add(X(6,34),Y(L2.woman+2,34),X(8,34),Y(L2.woman,34),1.2);}   // the gallery; the woman on her terrace
   return r;}
-return{casing,canyonLight,kit:{figure,umbSprite,smearSprite,casing},setLean(b){LEAN=!!b;},busy,setStyle(s){LM=s==='light'||s==='full';FULL=s==='full';},setLight(b){LM=!!b;},placed,LOUNGE:LP,lpLogo,review(o){REV=o||{};},setFigure(f){FIG=f||null;},setBridge(f){BRG=f||null;},setLounge(f){drawLounge=f||((q,V)=>lounge(q,V));},heroes,init,level,back,front,close,rain,rainTop,rainBottom,wet,tint,after,eliteHome,D,LEVELS,MEMB,ROOF};
+return{casing,canyonLight,kit:{figure,umbSprite,smearSprite,casing},setLean(b){LEAN=!!b;},busy,setStyle(s){LM=s==='light'||s==='full';FULL=s==='full';},setLight(b){LM=!!b;},placed,LOUNGE:LP,lpLogo,review(o){REV=o||{};},setFigure(f){FIG=f||null;},setDepth(o){Object.assign(DEP,o||{});},setBridge(f){BRG=f||null;},setLounge(f){drawLounge=f||((q,V)=>lounge(q,V));},heroes,init,level,back,front,close,rain,rainTop,rainBottom,wet,tint,after,eliteHome,D,LEVELS,MEMB,ROOF};
 })();
 
 /* ===== scenes/penthouse/room1/ascent-street.js ===== */
@@ -9185,7 +9186,7 @@ const FLOOR_M=4,FOG=[44,30,78],SKY_TOP=[10,8,22],SKY_LOW=[48,30,70];
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const R=rng(1717),rnd=(a,b)=>a+R()*(b-a),pick=a=>a[Math.floor(R()*a.length)];
 const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)),rgb=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
-let HZ=.52;   // the horizon's height on screen: the camera tips down to look over the street as it rises, then levels
+let HZ=.52,TILT=null;   // the horizon's height on screen: the camera tips down to look over the street as it rises, then levels
 const ppm=d=>H/(.9*d),X=(xm,d)=>W/2+xm*ppm(d),Y=(am,d)=>H*HZ-(am-alt)*ppm(d);
 const sm=(a,b,v)=>{const u=Math.max(0,Math.min(1,(v-a)/(b-a)));return u*u*(3-2*u);};   // metres at distance d to the screen
 
@@ -9371,6 +9372,7 @@ function frame(now){
   ema+=(dt*1000-ema)*.05;if(LIGHT&&!LEAN&&!document.hidden){slowFor=ema>30?slowFor+dt:0;if(slowFor>3&&SHP()&&SHL()<3){slowFor=0;ema=20;FPSharp.step();}else if(slowFor>3){LEAN=true;window.FPLife&&FPLife.setLean&&FPLife.setLean(true);}}   // (watching the frame time)
   const want=Math.max(0,Math.min(lim,Math.sqrt(2*2.6*Math.max(0,goal-alt))));vel+=Math.max(-3*dt,Math.min(3.5*dt,want-vel));alt=Math.min(alt+vel*dt,Math.max(alt,goal));   // (a fast capsule: quick to speed, braking smoothly onto its mark)
   HZ=.52-.3*sm(4,38,alt)*(1-sm(52,86,alt));
+  if(TILT){const v=+TILT(alt,performance.now()/1000)||0;HZ-=v;}   // (review hook: a glance down, FPAscent.setTilt(fn), 29 Nov 2026)
   const fl=Math.floor(alt/FLOOR_M);if(fl!==lastFloor){lastFloor=fl;floorFn&&floorFn(vel);}
   if(shown)render(dt);   // (nothing is drawn while the view is hidden: the kit open, or facing the doors)
 }
@@ -9505,7 +9507,7 @@ return{
   heroes(){if(!g)return[];const r=[];const V={X,Y,ppm,T,dt:0,alt,W,H};if(window.FPLife&&FPLife.heroes)r.push(...FPLife.heroes(V));   // (the key moments on screen now, for Kang's box)
     if(window.FPHolo){const k=ppm(34)*1.45;for(const [side,a,kind] of NEAR_HOLO){const A=FPHolo.ADS[kind];if(!A)continue;const by=Y(a,34),cx=X(side*7.2,34);r.push({x0:cx-A.w*k/2,y0:by-A.h*k,x1:cx+A.w*k/2,y1:by,w:.7});}}
     return r.map(h=>({...h,x0:Math.max(0,h.x0),y0:Math.max(0,h.y0),x1:Math.min(W,h.x1),y1:Math.min(H,h.y1)})).filter(h=>h.x1>h.x0&&h.y1>h.y0);},   // (review: the far city pre-drawn, or drawn live)
-  alt:()=>alt,speed:()=>vel,onFloor(fn){floorFn=fn;}
+  alt:()=>alt,speed:()=>vel,onFloor(fn){floorFn=fn;},setTilt(f){TILT=f||null;}
 };
 })();
 
@@ -9534,7 +9536,9 @@ const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=(a,b,v)=>{const u=cl((v-a)/(b-a),
 let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,rr=(a,b)=>a+R()*(b-a);
 const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const emit=(n,d)=>{try{bus.emit(n,d||{});}catch(e){}};
-const HK={roof:null};   // review hooks, inert until set (FPShell.hooks)
+const HK={roof:null,birds:null,glitch:null};   // review hooks, inert until set (FPShell.hooks): roof (its upper side), birds (draw the flock
+// instead: birds(q,V,dy,a,BX) returns true), glitch ({gate(alt,now,V): fire now?, dur, holes(V), inHole(q,V,hole,gu), noTint: no shade left on the panel after, noFlicks: no small stutters before it})
+let GD=0;
 let OFF=false,pano=null,mist=null,PW=0,PH=0,stars=[],lastAlt=null,wakeAt=-1,glitchAt=-1,flickAt=-1,flickTile=null,glitched=false,done={},holes=[];
 const GDUR=.8;
 
@@ -9629,7 +9633,8 @@ function crane(q,x,y,s,ph,a){const up=Math.sin(ph);q.save();q.globalAlpha=a;q.st
   for(const [d,f] of [[1,1],[-.35,.55]]){const tipY=y-up*s*1.35*d,mid=y-up*s*.7*d;q.globalAlpha=a*f;q.beginPath();q.moveTo(x+s*.22,y-s*.02);q.quadraticCurveTo(x+s*.05,mid-s*.08,x-s*.18,tipY);q.quadraticCurveTo(x-s*.28,mid,x-s*.42,y+s*.02);q.closePath();q.fill();}q.globalAlpha=a;   // (the near wing, and the far one behind it)
   q.globalCompositeOperation='lighter';q.strokeStyle='rgba(180,198,245,.5)';q.lineWidth=Math.max(.7,s*.06);q.beginPath();q.moveTo(x-s*1.1,y-s*.06);q.lineTo(x+s*.4,y-s*.12);q.stroke();   // (a little moonlight along the back)
   q.restore();}
-function birds(q,V,dy,a){const {W,T}=V;if(flockT0===null)flockT0=T;const t=T-flockT0-FLOCK.first;if(t<0)return;const n=Math.floor(t/FLOCK.per),tt=t-n*FLOCK.per;if(tt>FLOCK.dur)return;
+const BX={crane,FLOCK,tiles:V=>tiles(V),get t0(){return flockT0;},set t0(v){flockT0=v;},get PH(){return PH;},rect:V=>glRect(V),get glitchAt(){return glitchAt;},get gdur(){return GD||GDUR;},get glitched(){return glitched;},emit};
+function birds(q,V,dy,a){if(HK.birds&&HK.birds(q,V,dy,a,BX))return;const {W,T}=V;if(flockT0===null)flockT0=T;const t=T-flockT0-FLOCK.first;if(t<0)return;const n=Math.floor(t/FLOCK.per),tt=t-n*FLOCK.per;if(tt>FLOCK.dur)return;
   if(n!==flockN){flockN=n;emit('sky:birds',{dur:FLOCK.dur});}
   const u=tt/FLOCK.dur,cx=(-.1+1.2*u)*W,cy=dy+PH*(.3-.2*u),s=W*.011;   // (rising across the sky, past the moon)
   for(let i=0;i<7;i++){const row=Math.ceil(i/2),side=i%2?1:-1,bx=cx-row*s*3.2,by=cy+(i?side*row*s*1.9:0)+Math.sin(T*.7+i)*s*.3;crane(q,bx,by,s*(1-row*.04),T*6.6+i*.9,a*(1-row*.06));}}
@@ -9661,7 +9666,7 @@ function tiles(V){const {X,Y,W,H}=V,out=[];const xa=Math.floor(-W/2/V.ppm(D)/COL
   for(let c=xa;c<=xb;c++){const x0=X(c*COLW,D),x1=X((c+1)*COLW,D);if(x1<0||x0>W)continue;for(let r=-3;r<8;r++){const a0=FLOOR+r*ROWH,y0=Y(a0+ROWH,D),y1=Y(a0,D);if(y1<-H*.3||y0>H*1.3)continue;out.push({c,r,x0,x1,y0,y1});}}return out;}
 function seams(q,V,a){const T=tiles(V);q.save();q.strokeStyle=`rgba(200,215,255,${(.045*a).toFixed(3)})`;q.lineWidth=1;q.beginPath();
   for(const t of T){q.moveTo(t.x0,t.y0);q.lineTo(t.x0,t.y1);q.moveTo(t.x0,t.y1);q.lineTo(t.x1,t.y1);}q.stroke();q.restore();}
-function glRect(V){const {X,Y}=V;return{x0:X(GL.x0,D),x1:X(GL.x1,D),y0:Y(GL.a1,D),y1:Y(GL.a0,D)};}
+function glRect(V){if(HK.glitch&&HK.glitch.rect){const r=HK.glitch.rect(V,tiles);if(r)return r;}const {X,Y}=V;return{x0:X(GL.x0,D),x1:X(GL.x1,D),y0:Y(GL.a1,D),y1:Y(GL.a0,D)};}   // (a review module may pick the panel that tears: glitch.rect(V, tiles))
 function draw(q,V){
   const {W,H,T,alt,Y}=V;
   if(!pano||W!==lastW||H!==lastH){lastW=W;lastH=H;bake(W,H);}
@@ -9669,8 +9674,10 @@ function draw(q,V){
   // beats, by height (climbing only)
   if(lastAlt!==null&&alt>lastAlt){
     if(lastAlt<FLOOR&&alt>=FLOOR&&!done.enter){done.enter=1;wakeAt=now;flockT0=now;flockN=-1;emit('sky:enter');}
-    for(const [h,c] of FLICKS)if(lastAlt<h&&alt>=h&&!done['f'+h]){done['f'+h]=1;flickAt=now;flickTile={c,r:Math.floor((h+8-FLOOR)/ROWH)};emit('sky:flicker');}
-    if(lastAlt<GLITCH_AT&&alt>=GLITCH_AT&&!done.glitch){done.glitch=1;glitchAt=now;glitched=true;emit('sky:glitch',{dur:GDUR});seed=(Math.random()*1e6|0)+1;holes=Array.from({length:9},()=>({u:rr(-.05,.75),v:rr(-.05,.85),w:rr(.18,.6),h:rr(.06,.26),t0:rr(0,.3),t1:rr(.45,.95)}));holes.push({u:0,v:0,w:1,h:1,t0:.42,t1:.52});}
+    if(!(HK.glitch&&HK.glitch.noFlicks))for(const [h,c] of FLICKS)if(lastAlt<h&&alt>=h&&!done['f'+h]){done['f'+h]=1;flickAt=now;flickTile={c,r:Math.floor((h+8-FLOOR)/ROWH)};emit('sky:flicker');}
+    const G=HK.glitch,fire=G&&G.gate?G.gate(alt,now,V):(lastAlt<GLITCH_AT&&alt>=GLITCH_AT);
+    if(fire&&!done.glitch){done.glitch=1;glitchAt=now;glitched=true;GD=G&&G.dur||GDUR;emit('sky:glitch',{dur:GD});seed=(Math.random()*1e6|0)+1;holes=Array.from({length:9},()=>({u:rr(-.05,.75),v:rr(-.05,.85),w:rr(.18,.6),h:rr(.06,.26),t0:rr(0,.3),t1:rr(.45,.95)}));holes.push({u:0,v:0,w:1,h:1,t0:.42,t1:.52});
+      if(G&&G.holes)holes=G.holes(V,holes)||holes;}
     if(lastAlt<ROOF&&alt>=ROOF&&!done.leave){done.leave=1;emit('sky:leave');}}
   if(alt<FLOOR-60){done={};glitched=false;wakeAt=-1;flockT0=null;flockN=-1;}   // (a replay from below starts afresh)
   lastAlt=alt;
@@ -9679,7 +9686,7 @@ function draw(q,V){
     q.save();q.globalAlpha=f;const g=q.createLinearGradient(0,yt,0,yb);g.addColorStop(0,'#05070d');g.addColorStop(.8,'#0b0f19');g.addColorStop(1,'#131a29');q.fillStyle=g;q.fillRect(0,yt,W,yb-yt);
     q.globalAlpha=f*.6;seams(q,V,2.2);q.restore();return;}
   if(alt<ROOF){   // inside: the night
-    const wu=wakeAt<0?1:still()?1:cl((now-wakeAt)/1.5,0,1),r=glRect(V),rw=r.x1-r.x0,rh=r.y1-r.y0,gu=glitchAt<0?2:(now-glitchAt)/GDUR,gl=gu<1;
+    const wu=wakeAt<0?1:still()?1:cl((now-wakeAt)/1.5,0,1),r=glRect(V),rw=r.x1-r.x0,rh=r.y1-r.y0,gu=glitchAt<0?2:(now-glitchAt)/(GD||GDUR),gl=gu<1;
     const live=gl?holes.filter(h=>gu>=h.t0&&gu<=h.t1).map(h=>({x:r.x0+h.u*rw,y:r.y0+h.v*rh,w:h.w*rw,h:h.h*rh})):[];
     const holeClip=()=>{q.beginPath();q.rect(-10,-10,W+20,H+20);for(const h of live)q.rect(h.x,h.y,h.w,h.h);q.clip('evenodd');};   // (the real city shows through the holes: drawn before the shell)
     q.save();if(live.length)holeClip();
@@ -9700,9 +9707,10 @@ function draw(q,V){
     q.restore();
     for(const h of live){q.save();q.beginPath();q.rect(h.x,h.y,h.w,h.h);q.clip();q.fillStyle='rgba(60,40,80,.12)';q.fillRect(h.x,h.y,h.w,h.h);   // the smog's colour over the real city
       q.strokeStyle='rgba(200,215,245,.4)';q.lineWidth=1;q.beginPath();for(let k=0;k<h.w/4;k++){const x=h.x+(k*37.3+now*13)%h.w,y=h.y+((k*53.1+now*480)%(h.h+24))-12;q.moveTo(x,y);q.lineTo(x-1.5,y+10);}q.stroke();   // rain streaming down the outside of the shell
+      if(HK.glitch&&HK.glitch.inHole)HK.glitch.inHole(q,V,h,gu);
       q.fillStyle='rgba(235,245,255,.6)';q.fillRect(h.x,h.y,h.w,1);q.fillRect(h.x,h.y+h.h-1,h.w,1);q.restore();}
     if(gl&&gu<.12){q.fillStyle='rgba(0,0,0,.14)';q.fillRect(0,0,W,H);}   // (the whole sky dims for a frame)
-    if(!gl&&glitched){q.save();q.globalCompositeOperation='source-over';q.fillStyle='rgba(140,255,190,.045)';q.fillRect(r.x0,r.y0,r.x1-r.x0,r.y1-r.y0);q.fillStyle='rgba(255,120,200,.025)';q.fillRect(r.x0+2,r.y0,r.x1-r.x0,r.y1-r.y0);   // after: a shade out of colour
+    if(!gl&&glitched&&!(HK.glitch&&HK.glitch.noTint)){q.save();q.globalCompositeOperation='source-over';q.fillStyle='rgba(140,255,190,.045)';q.fillRect(r.x0,r.y0,r.x1-r.x0,r.y1-r.y0);q.fillStyle='rgba(255,120,200,.025)';q.fillRect(r.x0+2,r.y0,r.x1-r.x0,r.y1-r.y0);   // after: a shade out of colour
       q.strokeStyle='rgba(200,215,255,.09)';q.strokeRect(r.x0+.5,r.y0+.5,r.x1-r.x0-1,r.y1-r.y0-1);q.restore();}
     return;}
   // above the roof: its upper side and the rim, sinking away
@@ -9855,7 +9863,8 @@ L.facade=(q,x,y,w,h,k,T,o0={})=>{const o=Object.assign({},o0);if(o0.frost)o.fros
 /* ---------- the sky lounge: a glass bridge between the towers ---------- */
 const LOUNGE={a:390,h:4.6,d:36};
 const front=LF.front;
-LF.front=(q,V)=>{front(q,V);const {X,Y,ppm,T,alt,H:Hh}=V,k=ppm(LOUNGE.d),yb=Y(LOUNGE.a,LOUNGE.d),yt=Y(LOUNGE.a+LOUNGE.h,LOUNGE.d);if(yb<-k*2||yt>Hh+k*2)return;
+const SLH={hook:null};window.FPSkyLounge={set(f){SLH.hook=f||null;},LOUNGE};   // (review hook, 2 Dec 2026: the lounge drawn in depth)
+LF.front=(q,V)=>{front(q,V);if(SLH.hook&&SLH.hook(q,V,LOUNGE,{L,WARM,LAMP,GOLD,CANDLE}))return;const {X,Y,ppm,T,alt,H:Hh}=V,k=ppm(LOUNGE.d),yb=Y(LOUNGE.a,LOUNGE.d),yt=Y(LOUNGE.a+LOUNGE.h,LOUNGE.d);if(yb<-k*2||yt>Hh+k*2)return;
   const x0=X(-13,LOUNGE.d),x1=X(13,LOUNGE.d),w=x1-x0;
   // underside and floor
   q.fillStyle='#0b0c12';q.fillRect(x0,yb,w,k*.7);q.fillStyle='rgba(255,214,160,.5)';q.fillRect(x0,yb+k*.7,w,Math.max(1,k*.04));
@@ -9915,7 +9924,7 @@ const sm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t
 const cl=v=>Math.max(0,Math.min(1,v));
 const TW=[{x0:-34,x1:-13,fb:453.6,dir:-1,px:-16.4},{x0:13,x1:36,fb:468,dir:1,px:19.5}].map((t,i)=>Object.assign(t,{i,deck:t.fb+CROWN}));
 const PAD=TW[0],SX=PAD.dir;
-const HK={deck:null};   // review hooks, inert until set: deck(q,V,tower,T,{P,D,RD,PD,k}) paints a roof seen from above (return true)   // (the lower sky park, the left tower's, 16 Nov 2026, the owner; SX mirrors the flight for it)
+const HK={deck:null,life:null,car:null};   // review hooks, inert until set: deck(q,V,tower,T,{P,D,RD,PD,k}) paints a roof seen from above (return true)   // (the lower sky park, the left tower's, 16 Nov 2026, the owner; SX mirrors the flight for it)
 
 /* ---------- the glide: slower above the shell, so the landing is seen whole ---------- */
 {const Z=window.FPAscent&&FPAscent.zones&&FPAscent.zones();if(Z){const i=Z.findIndex(z=>z[0]===452);if(i>=0)Z.splice(i,1,[452,456,2],[456,468,.42],[468,478,3.2]);}}
@@ -10044,16 +10053,20 @@ function behindTowers(q,V){q.beginPath();q.rect(-50,-50,V.W+100,V.H+100);
   q.clip('evenodd');}
 let lastT=0,lastAlt=null;
 const front=LF.front;
-LF.front=(q,V)=>{front(q,V);const T=V.T;lastT=T;
+LF.front=(q,V)=>{front(q,V);const T=V.T;lastT=T;void 0;
   if(V.alt<451||(lastAlt!==null&&V.alt<lastAlt-3))t0=null;lastAlt=V.alt;   // (below the shell's roof, or replayed: it starts afresh)
   if(t0===null&&V.alt>=452.5)t0=T;const tr=t0===null?-1:T-t0,t=tr<0?-1:mapT(tr);
   const shown=TW.map(tw=>crown(q,V,tw,T));
   let pulse=0;if(shown[PAD.i]&&t>=0)pulse=pulses(q,V,PAD,T,t-(TOUCH+.3));
   if(t>=0&&START==='new'){q.save();behindTowers(q,V);for(const c of laneCars(tr))if(V.Y(c.o.a,c.o.d)<V.H)drawCar(q,V,c.o,T,c.P);q.restore();}   // (the lanes: always beyond the towers)
-  if(t>=0){const o=pose(t);if(V.Y(o.a,o.d)<V.H+V.ppm(o.d)*4){if(o.d>RD){q.save();behindTowers(q,V);drawCar(q,V,o,T);q.restore();}else drawCar(q,V,o,T);}
+  const CX=HK.life||HK.car?{T,t,tr,TOUCH,ARRIVE,DESC0,QUIET,PAD,TW,D,RD,PD,CROWN,RAIL,drawCar,glow,poly,behindTowers,shown,CABS}:null;
+  if(HK.life)HK.life(q,V,CX,'under');   // (review hooks, 29 Nov 2026: the sky park's life, under the landing car and over it)
+  if(t>=0){const o=pose(t);if(HK.car&&HK.car(q,V,o,CX)){}else if(V.Y(o.a,o.d)<V.H+V.ppm(o.d)*4){if(o.d>RD){q.save();behindTowers(q,V);drawCar(q,V,o,T);q.restore();}else drawCar(q,V,o,T);}
     const hgt=o.a-PAD.deck,w=o.thr*(1-cl(hgt/5));if(w>.02){const k=V.ppm(PD),ydk=V.Y(PAD.deck,PD),cxs=V.X(o.x,o.d);   // its fans' downwash on the roof
       for(let m=0;m<9;m++){const f=(T*1.4+m/9)%1,s=m%2?1:-1,r=k*(1.2+f*5);q.fillStyle=`rgba(200,214,236,${.15*w*(1-f)})`;q.beginPath();q.ellipse(cxs+s*k*(1+f*4.2),ydk-k*(.15+f*.4),r,r*.28,0,0,TAU);q.fill();}}}
-  TW.forEach((tw,i)=>{if(shown[i])rail(q,V,tw,T,i===PAD.i?pulse:0);});};
+  if(HK.life)HK.life(q,V,CX,'over');
+  TW.forEach((tw,i)=>{if(shown[i])rail(q,V,tw,T,i===PAD.i?pulse:0);});
+  if(HK.life)HK.life(q,V,CX,'front');};
 window.FPSkyPark={hooks(o){Object.assign(HK,o||{});},towers:()=>TW,setStart(v){START=v==='now'?'now':'new';build();t0=lastT;},get start(){return START;},poseAt:t=>pose(t),times:()=>({cruiseEnds:+TC.toFixed(1),hover:+ARRIVE.toFixed(1),touchdown:+TOUCH.toFixed(1)}),land(){t0=lastT;},state(){const t=t0===null?-1:mapT(lastT-t0);return{started:t0!==null,t:+t.toFixed(1),landed:t>=TOUCH,pulsing:t>=TOUCH+.3,sinceTouch:t0===null?null:+(t-TOUCH).toFixed(2)};},
   pace(o){Object.assign(PACE,o||{warp:1,hover:1.2,desc:3.2});build();},touchdownOnScreen:()=>+(TOUCH-ARRIVE+ARRIVE/PACE.warp).toFixed(1)};
 })();
@@ -13139,6 +13152,565 @@ window.claude?.hot?.ready?window.claude.hot.ready(startGame):startGame(window.cl
 
 </script>
 <script>
+/* False Parallel scene · penthouse / Room 1: the flock caught in the glitch (review module, 29 Nov 2026; the owner: "I also want
+   the false background that glitches to happen as a flock of 'birds' fly by. The flock should be caught in the glitch and react
+   accordingly. The flock is not real."). It uses the review hooks in ascent-shell.js (FPShell.hooks({birds, glitch})) and
+   changes no other file. Inert until FPFlockGlitch.set({flock:true}).
+   - One flock, the same every time: seven cranes in a V and one straggler lagging below and behind, flapping out of step.
+     Every pass flies exactly the same path at the same pace, so a player who watched the first one sees the same birds again.
+     The owner, 29 Nov 2026: every pass flies low over the ridges (it used to rise past the moon), so it crosses the panel
+     that tears, the original one, right of centre across the horizon; each pass crosses in 12 s (was 16) and the first starts
+     1.5 s after the panels wake, so in the 30 s climb through the shell the player sees one whole pass, then the one caught.
+   - The glitch waits for them. As the capsule nears the glitch's height, the next pass is timed so the flock is over that
+     panel there, and the tear fires as the flock's middle is centred in it (near 424 m, within 410 to 448 m; if the timing
+     slips, it fires at 445 m without them, so the ride is never longer). The tear itself is the original one (the owner, 29
+     Nov 2026): its slices, split colours, scan lines, its nine holes onto the real city and the moment the whole panel shows
+     through, in 0.8 s.
+   - A display failure, not a trap (the owner, 29 Nov 2026: the birds are part of the picture the panels project across many
+     monitors; a bird is not stopped by a broken one). The torn panel shows the frame it froze on: the birds it was showing
+     then, stuttering between two frames, two split into colour ghosts, one smeared into blocks, two dropping out, broken
+     pixels around them, torn with the panel's slices. Everywhere else the live picture carries on: a bird
+     flying into the torn panel vanishes at its edge, and one that was on it carries on in its true place on the next panel,
+     so for a moment the frozen copy and the live bird are both there. After the tear the panel looks like the others again,
+     but it shows none of that flock until it has gone by: the birds behind vanish at its edge and come back on the next
+     working panel, along their own path (the owner, 29 Nov 2026). Nothing lags or rewinds.
+   - Afterwards a fragment of that frozen frame stays on the panel, a bird that never refreshed, flickering faintly, for the
+     rest of the climb. The panel itself looks exactly like its neighbours, before the tear and after it (noTint), and no
+     panel stutters before it (noFlicks: the two small hints at 340 and 385 m are gone).
+   - drones (its own switch): through the holes, where the birds were, the real sky has no birds: a few PUREUM drones hang
+     there in the same formation, each with its thin pale blue line and its nav lights. */
+(()=>{
+const SH=window.FPShell;if(!SH||!SH.hooks)return;
+const on={flock:false,drones:false};
+const DUR=12,PER=18,FIRST=1.5,GDUR=.8,ALT_GL=424,A_MIN=410,A_MAX=448,A_FALL=445;
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+// the flock: seven in a V, then the straggler (index 7)
+const N=8;
+function place(i,tt,W,dy,PH){const u=tt/DUR,s=W*.011,cx=(-.1+1.2*u)*W,cy=dy+PH*(.47-.04*u);   // (low over the ridges, rising a little: through the panel that tears)
+  if(i===7)return{x:cx-s*3.2*3-s*4.4,y:cy+s*2.9+Math.sin(tt*.9+3)*s*.45,s:s*.9,ph:tt*7.5+2.2};
+  const row=Math.ceil(i/2),side=i%2?1:-1;return{x:cx-row*s*3.2,y:cy+(i?side*row*s*1.9:0)+Math.sin(tt*.7+i)*s*.3,s:s*(1-row*.04),ph:tt*6.6+i*.9,row};}
+// a plain silhouette in one colour (for the colour ghosts and the smear)
+function sil(q,x,y,s,ph,rgb,a){const up=Math.sin(ph);q.fillStyle=`rgba(${rgb},${a.toFixed(3)})`;q.beginPath();q.ellipse(x,y,s*.4,s*.15,-.05,0,7);q.fill();
+  q.fillRect(x+s*.3,y-s*.14,s*.85,Math.max(1,s*.1));q.beginPath();q.moveTo(x+s*.22,y);q.quadraticCurveTo(x+s*.05,y-up*s*.78,x-s*.18,y-up*s*1.35);q.quadraticCurveTo(x-s*.28,y-up*s*.7,x-s*.42,y);q.closePath();q.fill();}
+// how long the capsule will take to reach a height: the ride's own speed limits (its glides past set pieces, braking ahead of
+// them, up to the shell's 7 m/s), from its speed now
+function reach(a,goal){const A=window.FPAscent,Z=A&&A.zones?A.zones():[];let v=A&&A.speed?Math.max(0,A.speed()):2,t=0;const dt=.05;
+  while(a<goal&&t<90){let lim=7;for(const [z0,z1,zv] of Z){if(a<z1){const ahead=Math.max(0,z0-a);lim=Math.min(lim,Math.sqrt(zv*zv+2*2.6*ahead));}}
+    v=v<lim?Math.min(lim,v+2.2*dt):Math.max(lim,v-2.6*dt);a+=v*dt;t+=dt;}return t;}
+// state, per climb through the shell
+let st=null;
+function fresh(t0){return{t0,starts:[t0+FIRST],gl:null,plan:null,planned:false,lastAlt:null,lastT:null,v:2,caught:null,stuck:null,glPass:-1};}
+function passAt(now){const s=st.starts;for(let i=s.length-1;i>=0;i--){if(now>=s[i]){const tt=now-s[i];return tt<=DUR?{n:i,tt}:null;}}return null;}
+function nextStart(now){const s=st.starts,last=s[s.length-1];if(now>last+DUR+.01)s.push(last+PER);}   // the regular cadence
+// plan the glitch pass: start it so the leader reaches the panel as the capsule reaches the glitch's height
+function plan(V,BX,now){if(st.planned||st.gl)return;const alt=V.alt,r=BX.rect(V),W=V.W,uT=cl((((r.x0+r.x1)/2+.053*W)/W+.1)/1.2,.05,.95),lead=uT*DUR;
+  const tReach=reach(alt,ALT_GL),S=now+tReach-lead;if(S>now+1.5)return;   // (decided late, when the estimate is good)
+  const s=st.starts,last=s[s.length-1];
+  // (S may lie a moment in the past, never more than the birds take to come into view from the left)
+  if(now<last)s[s.length-1]=Math.max(S,now-DUR*.08,s.length>1?s[s.length-2]+DUR+1:-1e9);   // the next pass, not begun: moved
+  else s.push(Math.max(S,now-DUR*.08,last+DUR+1));   // (one in the air finishes first: the tear waits for the birds, up to 445 m)
+  st.planned=true;st.glPass=s.length-1;st.uT=uT;}
+function birds(q,V,dy,a,BX){const now=V.T,W=V.W,PH=BX.PH;
+  if(BX.t0===null)BX.t0=now;if(!st||st.t0!==BX.t0)st=fresh(BX.t0);
+  if(st.lastT!==null&&now>st.lastT&&V.alt>st.lastAlt){const v=(V.alt-st.lastAlt)/(now-st.lastT);st.v=st.v*.9+v*.1;}
+  if(st.lastT!==now){st.lastT=now;st.lastAlt=V.alt;if(!st.planned)plan(V,BX,now);if(!st.planned)nextStart(now);else{const s=st.starts;if(now>s[s.length-1]+DUR+.01)s.push(s[s.length-1]+PER);}}
+  const p=passAt(now);
+  if(p&&p.tt<.05&&st.sent!==p.n){st.sent=p.n;BX.emit('sky:birds',{dur:DUR});}
+  const g=st.gl,gu=g?(now-g.at)/GDUR:-1,inGl=g&&gu>=0&&gu<1,after=g&&gu>=1,r=BX.rect(V),rw=r.x1-r.x0,rh=r.y1-r.y0;
+  // the live picture: the flock where the animation has it, on every working panel
+  const live=()=>{if(!p)return;for(let i=0;i<N;i++){const b=place(i,p.tt,W,dy,PH);BX.crane(q,b.x,b.y,b.s,b.ph,a*(i===7?.9:1-(b.row||0)*.06));}};
+  // from the moment it tears until this flock has gone by, that panel shows none of it: a bird flying in vanishes at its edge
+  // and comes back on the next working panel, where its path takes it (the owner, 29 Nov 2026)
+  const blocked=g&&p&&p.n===st.glPass&&now>=g.at;
+  if(blocked){
+    // (the panel's own place on screen: while its picture is redrawn in shifted slices, the boundary must not shift with them)
+    let ox=0,oy=0;try{const m=q.getTransform();ox=m.e/m.a;oy=m.f/m.d;}catch(e){}
+    q.save();q.beginPath();q.rect(-10-ox,-10-oy,W+20,V.H+20);q.rect(r.x0-ox,r.y0-oy,rw,rh);q.clip('evenodd');live();q.restore();}
+  else live();
+  if(inGl){
+    // and on the torn panel, the frame it froze on: the birds it was showing, stuttering, split, smeared, dropping out
+    if(st.caught){q.save();q.beginPath();q.rect(r.x0,r.y0,rw,rh);q.clip();
+      for(const k of Object.keys(st.caught)){const c=st.caught[k],x=r.x0+c.pu*rw,y=r.y0+c.pv*rh,sc=c.s;
+        if(c.blink&&gu>.22&&gu<.72)continue;
+        const ph=c.ph+(Math.floor(now*14)%2)*1.15;   // the stutter: two frames, over and over
+        if(c.ghost){q.save();q.globalCompositeOperation='lighter';sil(q,x-10,y,sc,ph,'255,60,140',.5*a);sil(q,x+10,y+1,sc,ph,'60,240,230',.45*a);q.restore();}
+        if(c.smear){for(let m=1;m<=6;m++){const bx=Math.round((x-m*sc*.55)/4)*4,by=Math.round(y/4)*4;q.fillStyle=`rgba(10,14,30,${(.75*(1-m/7)*a).toFixed(3)})`;q.fillRect(bx-sc*.3,by-sc*.2,sc*.6,sc*.4);}}
+        {const blk=Math.max(3,sc*.35|0);for(let m=0;m<5;m++){const ox=(((m*37+Math.floor(now*20))%7)-3)*blk,oy=(((m*53+Math.floor(now*20))%5)-2)*blk;q.fillStyle=m%2?'rgba(120,150,230,.22)':'rgba(20,26,50,.5)';q.fillRect(Math.round((x+ox)/blk)*blk,Math.round((y+oy)/blk)*blk,blk*(1+m%2),blk);}}   // broken pixels
+        BX.crane(q,x+(c.jitter?Math.sin(now*90)*2:0),y,sc,ph,a);}
+      q.restore();}}
+  // afterwards: a fragment of that frozen frame left on the panel, a few pixels that never refreshed
+  if(after&&st.stuck){const sb=st.stuck,x=r.x0+sb.u*rw,y=r.y0+sb.v*rh,f=.35+.3*(Math.sin(now*3.1)*.5+.5)*(Math.sin(now*17)>.85?.2:1);
+    q.save();q.beginPath();q.rect(r.x0,r.y0,rw,rh);q.clip();BX.crane(q,x,y,sb.s,sb.ph,a*f);q.restore();}
+  return true;}
+// the gate: fire as the glitch pass's leader reaches the panel, or at 440 m without it
+function gate(alt,now,V){if(!st)return alt>=ALT_GL;if(st.gl)return true;   // (fired once; the shell ignores it after)
+  const p=passAt(now);
+  const mine=p&&p.n===st.glPass;
+  if(mine&&alt>=A_MIN&&alt<=A_MAX&&p.tt/DUR>=st.uT-.1){   // the moment the flock's middle sits well inside one panel (or a little later, regardless)
+    const B=[1,2,3,4].map(i=>place(i,p.tt,V.W,st.dy||0,st.PH||V.H*1.3)),mx=B.reduce((a,b)=>a+b.x,0)/4,my=B.reduce((a,b)=>a+b.y,0)/4,t=rectOf(V);
+    const centred=t&&Math.abs(mx-(t.x0+t.x1)/2)<(t.x1-t.x0)*.18&&my>t.y0+(t.y1-t.y0)*.25&&my<t.y1-(t.y1-t.y0)*.25;
+    if(centred||p.tt/DUR>=st.uT+.25)return doFire(now,V,p);}
+  if(alt>=A_FALL&&!st.gl)return doFire(now,V,mine?p:null);
+  return false;}
+let lastV=null;
+function doFire(now,V,p){lastV=V;st.gl={at:now,alt:+V.alt.toFixed(1),withFlock:!!p};const caught={};
+  if(p){const W=V.W,dyv=st.dy||0,PH=st.PH||V.H*1.3,B=[];for(let i=0;i<N;i++)B.push(place(i,p.tt,W,dyv,PH));
+    const rect=rectOf(V);   // the panel that tears: the original one, right of centre across the horizon
+    for(let i=0;i<N;i++){const b=B[i],m=b.s*1.3;if(b.x>=rect.x0-m&&b.x<=rect.x1+m&&b.y>=rect.y0-m&&b.y<=rect.y1+m)caught[i]={tt:p.tt,ph:b.ph,x:b.x,y:b.y,s:b.s};}   // (partly on it, too: the panel shows its part)
+    const ids=Object.keys(caught).map(Number);
+    ids.forEach((i,k)=>{const c=caught[i];c.ghost=k===1||k===4;c.smear=k===2;c.blink=k===3||k===5;c.jitter=k===0;});
+    const keep=ids.filter(i=>!caught[i].blink&&i!==7).sort((x,y)=>caught[y].x-caught[x].x)[0];if(keep!==undefined){const c=caught[keep];st.stuck={i:keep,u:cl((c.x-rect.x0)/(rect.x1-rect.x0),.06,.94),v:cl((c.y-rect.y0)/(rect.y1-rect.y0),.08,.92),s:c.s,ph:c.ph};}   // (the frontmost one, where the frame left it)
+    st.caught=ids.length?caught:null;st.gl.n0=ids.length;
+    // the caught birds kept in the panel's own terms, so they stay put as the view rises during the tear
+    for(const i of ids){const c=caught[i];c.pu=(c.x-rect.x0)/(rect.x1-rect.x0);c.pv=(c.y-rect.y0)/(rect.y1-rect.y0);}}
+  return true;}
+// (the panel's rectangle and the sky's offset, kept from the last frame the birds were drawn)
+let rectOf=V=>({x0:0,x1:V.W,y0:0,y1:V.H});
+function inHole(q,V,h,gu){if(!on.drones||!st||!st.caught)return;const k=V.ppm?1:1;void k;
+  const r=rectOf(V);
+  for(const id of Object.keys(st.caught)){const c=st.caught[id],x=r.x0+c.pu*(r.x1-r.x0),y=r.y0+c.pv*(r.y1-r.y0),s=c.s;if(x<h.x||x>h.x+h.w||y<h.y||y>h.y+h.h)continue;
+    q.fillStyle='rgba(16,18,26,.95)';q.beginPath();q.ellipse(x,y,s*.62,s*.2,0,0,7);q.fill();q.fillRect(x-s*.95,y-s*.06,s*1.9,s*.1);   // a PUREUM drone, where the bird was
+    q.save();q.globalCompositeOperation='lighter';q.fillStyle='rgba(150,215,255,.9)';q.fillRect(x-s*.55,y+s*.12,s*1.1,Math.max(1,s*.06));
+    const g=q.createLinearGradient(0,y,0,y+s*3.2);g.addColorStop(0,'rgba(150,215,255,.22)');g.addColorStop(1,'rgba(150,215,255,0)');q.fillStyle=g;q.fillRect(x-s*.55,y+s*.16,s*1.1,s*3.2);   // its thin line of light
+    const blink=Math.sin(V.T*5+ +id)>.2;q.fillStyle=blink?'rgba(255,70,70,1)':'rgba(255,70,70,.25)';q.fillRect(x-s*.95,y-s*.12,2,2);q.fillStyle='rgba(90,255,150,.9)';q.fillRect(x+s*.93,y-s*.12,2,2);q.restore();}}
+// keep the panel rect and the sky's offset current (read in the birds hook, used when the gate fires)
+function birdsHook(q,V,dy,a,BX){rectOf=VV=>BX.rect(VV);if(st){st.dy=dy;st.PH=BX.PH;st.tiles=BX.tiles;}return birds(q,V,dy,a,BX);}
+const G={gate,dur:GDUR,inHole,noTint:true,noFlicks:true};   // (the owner, 29 Nov 2026: no panel glitches before this one, and it looks like the others before and after)   // (the owner, 29 Nov 2026: the tear itself as it was, its holes and its 0.8 s; only the birds in it are new)   // (the owner, 29 Nov 2026: the panel looks like the others before and after)
+function set(o){Object.assign(on,o||{});SH.hooks({birds:on.flock?birdsHook:null,glitch:on.flock?G:null});if(!on.flock)st=null;}
+window.FPFlockGlitch={set,get on(){return Object.assign({},on);},state:()=>st?{starts:st.starts.map(s=>+(s-st.t0).toFixed(1)),planned:st.planned,glPass:st.glPass,fired:!!st.gl,firedAt:st.gl?st.gl.alt:null,withFlock:st.gl?st.gl.withFlock:null,caught:st.caught?Object.keys(st.caught).length:0,caughtAtTear:st.gl?st.gl.n0||0:0,stuck:!!st.stuck,uT:st.uT,v:+st.v.toFixed(2),tt:(()=>{const q=passAt(st.lastT);return q?+q.tt.toFixed(1):null;})(),since:+(st.lastT-st.t0).toFixed(1)}:null};
+})();
+
+</script>
+<script>
+/* False Parallel scene · penthouse / Room 1: the sky park's life (review module, 29 Nov 2026; the owner: "the players attention
+   to this scene should be rewarded with rich detail ... Assume this level of luxury is all automated with drones or machines").
+   No one works up here: machines do it all. It uses the review hooks in ascent-skypark.js (FPSkyPark.hooks({life, car})) and
+   ascent.js (FPAscent.setTilt) and changes no other file. Inert until FPSkyLife.set(true); in the game since 12 Dec 2026
+   (core/features.js). It holds the climb's crawl past the sky park until the covers have sealed (see HOLD).
+   The owner, 2 Dec 2026: no car turned away from A17 and no passenger walking off under a drone ("it feels low quality");
+   instead "the car lands dramatically and then the car is lowered down to a parkade. Don't create a parkade, but it should
+   be inferred". So:
+   - The landing, guided: a guide drone holds its beacon on the touchdown ring until the car is in its hover, then moves aside
+     and docks on the roof; the pad's edge lights run toward the ring as the car comes in.
+   - The landing, dramatic: as the car commits to its descent the pad ignites, its edge lights coming on around the box and the
+     touchdown ring flooding gold; its fans throw spray and mist off the wet roof, harder the lower it gets; at touchdown a
+     ring of light and mist bursts out across the roof and the car dips on its suspension and settles.
+   - Down to the parking levels: amber lights chase round the pad and a line of light traces the platform's seam; the platform
+     drops away with the car on it, into a lit shaft (light strips running down its walls, a painted P on the far wall, the
+     glow of a level far below, its light rising out of the opening, seen even from the roof's low angle); covers slide in over it and seal with a sweep of light, a breath of mist escaping; a cleaning
+     robot runs across the wet pad behind them.
+   - Both ways: on the same roof a parked sky coupé wakes as the first car touches down, rises off its bay and leaves for the
+     traffic lanes (2 Dec 2026: no longer lifting during the approach, and its own design; see the coupé below).
+   - Time to take it in (2 Dec 2026): the car rests on the pad a moment before it goes down, goes down slowly, and the climb
+     keeps crawling until the covers have sealed over it.
+   - The pool: on the far tower's crown, behind its pad, lit from below, steam lifting into the rain, its cleaning robot on the
+     floor.
+   - A glance down: as the car comes into its hover the view tips gently down to the roof, holds while the car goes down, and
+     comes back up as the climb carries on. */
+(()=>{
+const SP=window.FPSkyPark,AS=window.FPAscent;if(!SP||!SP.hooks)return;
+let on=false,last=null;const calls={life:0,car:0};   // (last: the landing car's pose this frame; calls: for tools/playtest.py)
+const TAU=Math.PI*2,cl=v=>Math.max(0,Math.min(1,v)),sm=(a,b,v)=>{const t=cl((v-a)/(b-a));return t*t*(3-2*t);},mj=u=>{u=cl(u);return u*u*u*(10-15*u+6*u*u);};
+const lerp=(a,b,u)=>a+(b-a)*u,L3=(A,B,u)=>A.map((v,j)=>lerp(v,B[j],u));
+const bz=(P,u)=>{const v=1-u;return P[0].map((_,j)=>v*v*v*P[0][j]+3*v*v*u*P[1][j]+3*v*u*u*P[2][j]+u*u*u*P[3][j]);};
+const bzd=(P,u)=>{const v=1-u;return P[0].map((_,j)=>3*v*v*(P[1][j]-P[0][j])+6*v*u*(P[2][j]-P[1][j])+3*u*u*(P[3][j]-P[2][j]));};
+// a small drone: a disc with four rotor rings and a light
+function drone(q,V,G,x,d,a,col,beam){const {X,Y,ppm}=V,k=ppm(d),cx=X(x,d),cy=Y(a,d);
+  q.fillStyle='rgba(20,22,30,.95)';q.beginPath();q.ellipse(cx,cy,.32*k,.1*k,0,0,TAU);q.fill();
+  q.strokeStyle='rgba(150,165,200,.45)';q.lineWidth=Math.max(1,k*.025);for(const s of [-1,1]){q.beginPath();q.ellipse(cx+s*.42*k,cy-.03*k,.17*k,.05*k,0,0,TAU);q.stroke();}
+  q.save();q.globalCompositeOperation='lighter';G(q,cx,cy+.06*k,k*.45,col,.85);if(beam){const yb=Y(beam.a,d),g=q.createLinearGradient(0,cy,0,yb);g.addColorStop(0,`rgba(${col},${(.28*beam.f).toFixed(3)})`);g.addColorStop(1,`rgba(${col},0)`);q.fillStyle=g;
+    q.beginPath();q.moveTo(cx-.08*k,cy);q.lineTo(cx+.08*k,cy);q.lineTo(cx+beam.r*k,yb);q.lineTo(cx-beam.r*k,yb);q.closePath();q.fill();}q.restore();}
+// clip to what stands on a roof: above its front edge as you see it (from below, the edge hides what is further back)
+function roofClip(q,V,t,deck,D){const {X,Y,W}=V,ye=Y(deck,D);q.beginPath();q.rect(-20,-V.H,W+40,ye+V.H);q.clip();}
+
+/* ---------- the far tower's pool ---------- */
+function pool(q,V,G,R,T){const {X,Y,alt}=V,x0=13.5,x1=24.5,d0=38.7,d1=41.5,a=R.deck,P=(x,d,h)=>[X(x,d),Y(a+h,d)];
+  q.save();q.globalCompositeOperation='lighter';
+  if(alt>a+.3){const pts=[P(x0,d0,.02),P(x1,d0,.02),P(x1,d1,.02),P(x0,d1,.02)],g=q.createLinearGradient(0,pts[2][1],0,pts[0][1]);g.addColorStop(0,'rgba(60,200,255,.42)');g.addColorStop(1,'rgba(30,140,230,.55)');q.fillStyle=g;q.beginPath();pts.forEach((p,i)=>i?q.lineTo(...p):q.moveTo(...p));q.closePath();q.fill();
+    q.strokeStyle='rgba(190,245,255,.35)';q.lineWidth=1;for(let n=0;n<7;n++){const d=d0+.2+((n*.37+T*.12)%1)*(d1-d0-.4),w=Math.sin(T*1.3+n)*.6;q.beginPath();q.moveTo(...P(x0+.4,d,.03));q.quadraticCurveTo(...P((x0+x1)/2+w,d+.15,.03),...P(x1-.4,d,.03));q.stroke();}   // light rippling on the floor
+    const bx=x0+1+((T*.18)%1)*(x1-x0-2),bp=P(bx,(d0+d1)/2,.01);q.globalCompositeOperation='source-over';q.fillStyle='rgba(10,30,50,.6)';q.beginPath();q.ellipse(bp[0],bp[1],V.ppm(35)*.35,V.ppm(35)*.08,0,0,TAU);q.fill();q.globalCompositeOperation='lighter';}   // its cleaning robot
+  // its glass edge toward the canyon (the tower's inner side), the water's light through it
+  {const a0=P(x0,d0,0),a1=P(x0,d1,0),b1=P(x0,d1,1.05),b0=P(x0,d0,1.05),g=q.createLinearGradient(0,b0[1],0,a0[1]);g.addColorStop(0,'rgba(80,210,255,.12)');g.addColorStop(.15,'rgba(80,210,255,.45)');g.addColorStop(1,'rgba(30,120,220,.3)');q.fillStyle=g;q.beginPath();q.moveTo(...a0);q.lineTo(...a1);q.lineTo(...b1);q.lineTo(...b0);q.closePath();q.fill();
+    q.strokeStyle='rgba(210,250,255,.6)';q.lineWidth=1;q.beginPath();q.moveTo(...P(x0,d0,.86));for(let i=1;i<=12;i++){const d=d0+(d1-d0)*i/12,p=P(x0,d,.86+.03*Math.sin(T*2+i));q.lineTo(...p);}q.stroke();}   // the waterline
+  G(q,X((x0+x1)/2,(d0+d1)/2),Y(a+.6,(d0+d1)/2),V.ppm(d0)*6,'60,190,255',.18);   // its light on the rain above it
+  q.restore();
+  // steam lifting off it into the rain
+  for(let n=0;n<10;n++){const ph=(T*.09+n/10)%1,x=x0+.8+((n*.618)%1)*(x1-x0-1.6)+Math.sin(T*.4+n)*.4,d=d0+.5+((n*.37)%1)*1.6,p=P(x,d,.4+ph*3.4),r=V.ppm(d)*(.5+ph*1.3);
+    const g=q.createRadialGradient(p[0],p[1],0,p[0],p[1],r);g.addColorStop(0,`rgba(200,225,245,${(.1*(1-ph)*Math.min(1,ph*5)).toFixed(3)})`);g.addColorStop(1,'rgba(200,225,245,0)');q.fillStyle=g;q.fillRect(p[0]-r,p[1]-r,r*2,r*2);}}
+
+const DEP={x:-24.6};   // the second bay (2 Dec 2026: nearer the pad, so it is in view)
+/* the departing car (the owner, 2 Dec 2026: "it's basic"): not a traffic cab but a private sky coupé of its own, built for
+   the night it lives in. A low fastback in moonstone silver (2 Dec 2026: the graphite was "too dark to see") under one long bubble of smoked glass; a blade of cool white
+   light wrapped all the way round its waist, with a champagne line at the glass's foot; four ring fans on slim outriggers,
+   their rings lit cyan from inside when they run and tilting forward as it leaves; a full-width bar of red across its tail;
+   a crown light on its roof. Parked, it sleeps dark with a slow breath of light in its blade; as the other car touches down it
+   wakes, its blade sweeping on nose to tail and its rings spinning up, and lifts off its bay on a ring of mist, then curves away
+   down the canyon in the same movement, its rings tipping forward, and fades into the distance. */
+const CPE={L:5.6,w:2.2,p:[[-.52,.34],[-.5,.5],[-.3,.76],[-.04,.98],[.17,.98],[.35,.73],[.52,.5],[.55,.38],[.49,.26],[-.45,.24]],glass:[2,3,4],
+  body:{top:'#c3c7d2',mid:'#9196a6',bot:'#3b3e49',side:'#848999',panel:'#a9aebb'}};   // (moonstone silver: 2 Dec 2026, "too dark to see")
+const WAKE=.7,FLY=8.5,LIFTS=2.2;   // (seconds: its wake before touchdown; its flight, one unbroken movement; the part of it spent rising off the bay)
+/* its flight (2 Dec 2026: "takes off awkwardly"): one smooth path, no stop between the lift and the flight. It eases up
+   off the bay, straight at first; as it climbs it gathers speed and curves out and away down the canyon, turning its nose
+   gradually from where it was parked into the way it goes, and fades into the distance. */
+function depPose(t,X2){const R=X2.PAD,T0=X2.TOUCH,base=R.deck+.04,wake=cl((t-(T0-WAKE))/WAKE),bx=DEP.x,PD=X2.PD;
+  if(t<T0)return{x:bx,d:PD,a:base,hx:1,hd:0,thr:wake*.35,wake,tilt:0,park:true,lift:0};
+  const u=cl((t-T0)/FLY),e=u*u*(2-u),P=[[bx,PD,base],[bx,PD,base+6],[bx+6,PD+16,base+9],[bx+16,PD+80,base+18]],p=bz(P,e),dv=bzd(P,e),n=Math.hypot(dv[0],dv[1]),m=sm(.1,.45,u)*cl(n/12);
+  let hx=1-m+(n?dv[0]/n:0)*m,hd=(n?dv[1]/n:0)*m;const hn=Math.hypot(hx,hd)||1;hx/=hn;hd/=hn;
+  return{x:p[0],d:p[1],a:p[2],hx,hd,thr:.35+.65*cl((t-T0)*1.5),wake:1,tilt:sm(.15,.5,u),gone:u>=1,lift:cl((t-T0)/LIFTS),fade:1-sm(.82,1,u)};}
+function coupe(q,V,G,o,T){const {X,Y,ppm,alt}=V,{p:PR}=CPE,L=CPE.L,w=CPE.w,B=CPE.body,px=-o.hd,pd=o.hx,k=ppm(o.d),thr=o.thr||0;
+  const W3=(u,t,a)=>{const x=o.x+o.hx*L*u+px*w/2*t,d=o.d+o.hd*L*u+pd*w/2*t;return[X(x,d),Y(o.a+a,d)];};
+  const poly=(fill,pts)=>{q.fillStyle=fill;q.beginPath();pts.forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.closePath();q.fill();};
+  const sideT=(px*(-(o.x+px*w/2))+pd*(-(o.d+pd*w/2)))>0?1:-1,front=(o.hx*(-o.x)+o.hd*(-o.d))>0;
+  // a ring fan on its outrigger: a dark ring, lit cyan inside when it runs, its blades a blur; it tilts forward to fly
+  const fan=(u,t)=>{const cu=u*L,ct=t*w/2*1.32,cx=o.x+o.hx*cu+px*ct,cd=o.d+o.hd*cu+pd*ct,ca=o.a+.36,r=.5,tl=(o.tilt||0)*.5,ring=[];
+    for(let i=0;i<=20;i++){const an=i/20*TAU,cu2=Math.cos(an)*r,ct2=Math.sin(an)*r;const xx=cx+o.hx*cu2*Math.cos(tl)+px*ct2,dd=cd+o.hd*cu2*Math.cos(tl)+pd*ct2;ring.push([X(xx,dd),Y(ca-cu2*Math.sin(tl),dd)]);}
+    {const a=W3(u,t*.92,.36),b=[X(cx,cd),Y(ca,cd)];q.strokeStyle=B.mid;q.lineWidth=Math.max(1,k*.09);q.beginPath();q.moveTo(...a);q.lineTo(...b);q.stroke();}   // its outrigger
+    poly('rgba(8,9,13,.96)',ring);q.strokeStyle=B.top;q.lineWidth=Math.max(1,k*.07);q.beginPath();ring.forEach((p,i)=>i?q.lineTo(...p):q.moveTo(...p));q.stroke();
+    if(thr>0){q.save();q.globalCompositeOperation='lighter';q.strokeStyle=`rgba(120,225,255,${(.8*thr).toFixed(3)})`;q.lineWidth=Math.max(1,k*.035);q.beginPath();ring.forEach((p,i)=>i?q.lineTo(...p):q.moveTo(...p));q.stroke();
+      G(q,X(cx,cd),Y(ca,cd),k*.42,'120,225,255',.55*thr);const sp=T*(6+30*thr);q.strokeStyle=`rgba(190,240,255,${(.35*thr).toFixed(3)})`;q.lineWidth=1;for(let b=0;b<3;b++){const an=sp+b*TAU/3,c=[X(cx,cd),Y(ca,cd)],e=ring[Math.round(((an%TAU)+TAU)%TAU/TAU*20)%20];q.beginPath();q.moveTo(...c);q.lineTo(...e);q.stroke();}q.restore();}};
+  for(const u of [-.34,.34])fan(u,-sideT);   // the far side's fans
+  // its body, face by face at its true angle: graphite, the long canopy smoked glass
+  for(let i=0;i<PR.length;i++){const a=PR[i],b=PR[(i+1)%PR.length],du=b[0]-a[0],da=b[1]-a[1],nu=-da,na=du*L,mu=(a[0]+b[0])/2,ma=(a[1]+b[1])/2,cx=o.x+o.hx*L*mu,cd=o.d+o.hd*L*mu;
+    if(o.hx*nu*(-cx)+na*(alt-(o.a+ma))+o.hd*nu*(-cd)<=0)continue;const up=na/Math.hypot(nu,na),gl=CPE.glass.includes(i);
+    poly(gl?'rgba(14,18,28,.98)':up>.6?B.top:up<-.3?B.bot:B.mid,[W3(a[0],.94,a[1]),W3(b[0],.94,b[1]),W3(b[0],-.94,b[1]),W3(a[0],-.94,a[1])]);
+    if(gl&&up>.3){q.save();q.globalCompositeOperation='lighter';q.strokeStyle='rgba(170,200,255,.22)';q.lineWidth=Math.max(1,k*.05);q.beginPath();q.moveTo(...W3(a[0],.3,a[1]+.01));q.lineTo(...W3(b[0],.3,b[1]+.01));q.stroke();q.restore();}}   // the city in its glass
+  poly(B.side,PR.map(([u,a])=>W3(u,sideT*.94,a)));
+  poly(B.panel,[W3(-.46,sideT*.95,.3),W3(.5,sideT*.95,.3),W3(.46,sideT*.95,.42),W3(-.44,sideT*.95,.42)]);   // its sculpted lower flank
+  poly('rgba(14,18,28,.98)',[W3(-.28,sideT*.95,.74),W3(-.04,sideT*.95,.94),W3(.16,sideT*.95,.94),W3(.33,sideT*.95,.72)]);   // its side glass, one sweep
+  q.save();q.globalCompositeOperation='lighter';
+  q.strokeStyle='rgba(236,196,120,.7)';q.lineWidth=Math.max(1,k*.025);q.beginPath();q.moveTo(...W3(-.36,sideT*.96,.66));q.lineTo(...W3(.4,sideT*.96,.66));q.stroke();   // the champagne line at the glass's foot
+  // the light blade round its waist: asleep, a slow breath; waking, it sweeps on nose to tail
+  {const wk=o.wake||0,br=.12+.08*Math.sin(T*1.2),lv=Math.max(br*(1-wk),wk),reach=o.park&&wk<1?wk:1,u1=.54,u0=lerp(u1,-.5,reach);
+    q.strokeStyle=`rgba(215,238,255,${(.95*lv).toFixed(3)})`;q.lineWidth=Math.max(1,k*.045);q.beginPath();q.moveTo(...W3(u1,sideT*.96,.46));q.lineTo(...W3(u0,sideT*.96,.46));q.stroke();
+    if(front&&wk>0){q.beginPath();q.moveTo(...W3(.55,-.9,.44));q.lineTo(...W3(.55,.9,.44));q.stroke();const [fx,fy]=W3(.56,0,.44);G(q,fx,fy,k*.9,'215,238,255',.4*wk);}
+    if(!front&&reach>=1){q.strokeStyle=`rgba(255,40,60,${(.9*Math.max(.25,lv)).toFixed(3)})`;q.beginPath();q.moveTo(...W3(-.51,-.9,.5));q.lineTo(...W3(-.51,.9,.5));q.stroke();}
+    else{const [bx,by]=W3(-.51,sideT*.9,.5);G(q,bx,by,k*.3,'255,40,60',.8*Math.max(.25,lv));}
+    if(o.park&&wk>0&&wk<1){const [sx,sy]=W3(u0,sideT*.96,.46);G(q,sx,sy,k*.6,'215,238,255',.9);}}   // (the head of the sweep)
+  if(wk2(o)&&Math.sin(T*3.1)>.6){const [cx,cy]=W3(.08,0,1.0);G(q,cx,cy,k*.22,'255,255,255',.95);}   // its crown light
+  {const [ux,uy]=W3(0,0,.1);G(q,ux,uy,k*1.4,'110,200,255',.08+.14*thr);}   // a cool glow under it
+  if(front&&thr>.5&&!o.park){const [fx,fd]=[o.x+o.hx*L*.55,o.d+o.hd*L*.55],[tx,td]=[fx+o.hx*10,fd+o.hd*10],sx=X(fx,fd),sy=Y(o.a+.44,fd),ex=X(tx,td),ey=Y(o.a-.5,td),g=q.createLinearGradient(sx,sy,ex,ey);
+    g.addColorStop(0,'rgba(215,238,255,.14)');g.addColorStop(1,'rgba(215,238,255,0)');q.fillStyle=g;q.beginPath();q.moveTo(sx,sy-k*.08);q.lineTo(ex,ey-k*1.1);q.lineTo(ex,ey+k*1.1);q.lineTo(sx,sy+k*.08);q.closePath();q.fill();}   // its lights' beam
+  q.restore();
+  for(const u of [-.34,.34])fan(u,sideT);}   // the near side's fans
+const wk2=o=>(o.wake||0)>=1;
+// the ring of mist it lifts off on
+function liftMist(q,V,G,o,deck,T){if(!(o.lift>0&&o.lift<1))return;const {X,Y,ppm}=V,k=ppm(o.d),s=Math.sin(o.lift*Math.PI);q.save();q.globalCompositeOperation='lighter';
+  for(let i=0;i<28;i++){const an=i/28*TAU+T*.4,r=1.2+o.lift*3.2+.3*Math.sin(i*1.7),x=o.x+Math.cos(an)*r,d=o.d+Math.sin(an)*r*.7,a=deck+.15+.25*Math.sin(i+T*2);G(q,X(x,d),Y(a,d),k*(.5+o.lift*.6),'200,215,240',.07*s);}
+  G(q,X(o.x,o.d),Y(deck+.03,o.d),k*2.4,'120,225,255',.16*s);q.restore();}
+
+/* ---------- the landing and the descent: timings after touchdown (the flight clock) ---------- */
+const PW=3.0,PDH=1.45;   // the platform's half width and half depth (the car is 5.4 by 2.1 m)
+// (the owner, 2 Dec 2026: "after a brief moment, the descent should occur. I want the player to be able to appreciate the
+// moment and not have it finish too quickly": it rests on the pad, the lights chase round it, then it goes down slowly)
+const TM={settle:1.0,haz:1.5,trace:1.0,drop:3.2,dropDur:5.0,depth:5.4,cover:7.6,coverDur:1.7,seal:.7,clean:10.2,cleanDur:3.0};
+const HOLD=TM.cover+TM.coverDur+TM.seal+.4;   // (seconds after touchdown the climb keeps crawling, so the whole of it is seen)
+const zAt=(t,TD)=>TM.depth*mj((t-TD-TM.drop)/TM.dropDur);   // how far below the roof the platform is
+// a quad in the roof's plane (or any level), in metres
+function quad(q,V,pts,fill,stroke){const {X,Y}=V;q.beginPath();pts.forEach(([x,d,a],i)=>{const sx=X(x,d),sy=Y(a,d);i?q.lineTo(sx,sy):q.moveTo(sx,sy);});q.closePath();if(fill){q.fillStyle=fill;q.fill();}if(stroke){q.strokeStyle=stroke;q.stroke();}}
+// draw in a plane: (u along x, v along depth) on the roof, or (u along x, v downward) on the shaft's far wall
+function inPlane(q,V,O,U,W,fn){const {X,Y}=V,P=([x,d,a])=>[X(x,d),Y(a,d)],o=P(O),u=P([O[0]+U[0],O[1]+U[1],O[2]+U[2]]),w=P([O[0]+W[0],O[1]+W[1],O[2]+W[2]]);
+  q.save();q.transform(u[0]-o[0],u[1]-o[1],w[0]-o[0],w[1]-o[1],o[0],o[1]);fn();q.restore();}
+// the shaft under the platform, seen through the opening: lit strips running down, a painted P, a level glowing far below
+function shaft(q,V,G,L,PD,t,TD,open){const deck=L.deck,cx=L.px,{X,Y,ppm}=V,k=ppm(PD);
+  const op=[[cx-PW*open,PD-PDH,deck],[cx+PW*open,PD-PDH,deck],[cx+PW*open,PD+PDH,deck],[cx-PW*open,PD+PDH,deck]];
+  q.save();quad(q,V,op);q.clip();
+  q.fillStyle='rgba(3,4,7,1)';q.fillRect(-20,-V.H,V.W+40,V.H*3);
+  const far=PD+PDH,D=9;
+  // the far wall's lit strips, one every 1.2 m down, and the side walls' edges
+  q.save();q.globalCompositeOperation='lighter';
+  for(let z=.6;z<D;z+=1.2){const f=1-z/D*.55;q.strokeStyle=`rgba(205,225,255,${(.55*f).toFixed(3)})`;q.lineWidth=Math.max(1,k*.035);q.beginPath();q.moveTo(X(cx-PW,far),Y(deck-z,far));q.lineTo(X(cx+PW,far),Y(deck-z,far));q.stroke();
+    for(const sx of [cx-PW,cx+PW]){q.beginPath();q.moveTo(X(sx,PD-PDH),Y(deck-z,PD-PDH));q.lineTo(X(sx,far),Y(deck-z,far));q.stroke();}}
+  for(const sx of [cx-PW+.08,cx+PW-.08]){q.strokeStyle='rgba(255,196,120,.55)';q.lineWidth=Math.max(1,k*.05);q.beginPath();q.moveTo(X(sx,far),Y(deck,far));q.lineTo(X(sx,far),Y(deck-D,far));q.stroke();}   // amber guide lights down the corners
+  // a level far below: its glow coming up the shaft
+  {const y0=Y(deck-3,far),y1=Y(deck-D,far),g=q.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'rgba(120,170,255,0)');g.addColorStop(1,'rgba(150,190,255,.35)');q.fillStyle=g;q.fillRect(X(cx-PW,far),y0,X(cx+PW,far)-X(cx-PW,far),y1-y0);}
+  q.restore();
+  // the painted P on the far wall, and an arrow down
+  inPlane(q,V,[cx+1.6,far,deck-1.1],[1,0,0],[0,0,-1],()=>{q.scale(.1,.1);q.fillStyle='rgba(236,196,120,.85)';q.font='800 13px system-ui,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('P',0,0);
+    q.beginPath();q.moveTo(-3,9);q.lineTo(3,9);q.lineTo(3,14);q.lineTo(6,14);q.lineTo(0,20);q.lineTo(-6,14);q.lineTo(-3,14);q.closePath();q.fill();});
+  // the platform, going down with the car: dark steel, its edge lights
+  const z=zAt(t,TD);if(z>.02){const a=deck-z;quad(q,V,[[cx-PW,PD-PDH,a],[cx+PW,PD-PDH,a],[cx+PW,PD+PDH,a],[cx-PW,PD+PDH,a]],'rgba(24,27,36,1)');
+    q.save();q.globalCompositeOperation='lighter';for(let i=0;i<=10;i++){const x=cx-PW+i*PW*.2;for(const d of [PD-PDH+.06,PD+PDH-.06])G(q,X(x,d),Y(a+.03,d),k*.12,'255,214,140',.9);}q.restore();}
+  q.restore();}
+// the covers sliding in over the shaft, then the seal: a sweep of light along their seam
+function covers(q,V,G,L,PD,e,sweep){const deck=L.deck+.012,cx=L.px,{X,Y,ppm}=V,k=ppm(PD),w=PW*e;
+  for(const s of [-1,1]){const x0=cx+s*PW,x1=cx+s*(PW-w);quad(q,V,[[x0,PD-PDH,deck],[x1,PD-PDH,deck],[x1,PD+PDH,deck],[x0,PD+PDH,deck]],'rgba(30,33,42,1)');
+    q.save();q.globalCompositeOperation='lighter';q.strokeStyle='rgba(255,214,140,.9)';q.lineWidth=Math.max(1,k*.05);q.beginPath();q.moveTo(X(x1,PD-PDH),Y(deck,PD-PDH));q.lineTo(X(x1,PD+PDH),Y(deck,PD+PDH));q.stroke();q.restore();}   // their leading edges, lit
+  if(sweep>0&&sweep<1){q.save();q.globalCompositeOperation='lighter';const d=PD-PDH+sweep*PDH*2;G(q,X(cx,d),Y(deck,d),k*1.1,'255,236,200',.32*(1-Math.abs(sweep*2-1)));
+    q.strokeStyle=`rgba(255,240,210,${(.9*(1-Math.abs(sweep*2-1))).toFixed(3)})`;q.beginPath();q.moveTo(X(cx,PD-PDH),Y(deck,PD-PDH));q.lineTo(X(cx,PD+PDH),Y(deck,PD+PDH));q.stroke();q.restore();}}
+// the pad igniting, the spray and mist off the wet roof, the burst at touchdown, the amber chase and the seam traced in light
+function padFx(q,V,G,L,PD,t,TD,DS,T){const deck=L.deck,cx=L.px,{X,Y,ppm}=V,k=ppm(PD),Pt=(x,d,a)=>[X(x,d),Y(a===undefined?deck+.03:a,d)];
+  q.save();q.globalCompositeOperation='lighter';
+  // ignition: the box's edge lights coming on around it, then the touchdown ring flooding gold
+  const ig=sm(DS-.4,DS+.5,t),gone=sm(TD+TM.drop-.2,TD+TM.drop+.4,t);
+  if(ig>0&&gone<1){const per=[];for(let i=0;i<=8;i++)per.push([cx-3.3+i*.825,PD-1.7]);for(let i=1;i<=4;i++)per.push([cx+3.3,PD-1.7+i*.85]);for(let i=1;i<=8;i++)per.push([cx+3.3-i*.825,PD+1.7]);for(let i=1;i<4;i++)per.push([cx-3.3,PD+1.7-i*.85]);
+    per.forEach(([x,d],i)=>{const on=cl((ig*per.length-i)*1.5);if(on>0)G(q,...Pt(x,d),k*.28,'255,226,170',on*(1-gone)*.95);});
+    const ring=sm(DS,TD,t)*(1-.6*sm(TD,TD+1.2,t))*(1-gone);if(ring>0){q.strokeStyle=`rgba(255,206,130,${(.75*ring).toFixed(3)})`;q.lineWidth=Math.max(1.5,k*.12);q.beginPath();for(let i=0;i<=40;i++){const an=i/40*TAU,p=Pt(cx+Math.cos(an)*1.5,PD+Math.sin(an)*1.5);i?q.lineTo(...p):q.moveTo(...p);}q.stroke();G(q,...Pt(cx,PD),k*2.4,'255,200,120',.25*ring);}}
+  // spray and mist thrown off the wet roof by the fans, harder the lower the car
+  if(last&&t<TD+.9){const h=Math.max(0,last.a-deck),s=(last.thr||0)*sm(4.5,.2,h)*(t<TD?1:1-sm(TD,TD+.9,t));
+    if(s>.01){const g=q.createRadialGradient(...Pt(last.x,last.d),0,...Pt(last.x,last.d),k*4.5);g.addColorStop(0,`rgba(200,215,240,${(.22*s).toFixed(3)})`);g.addColorStop(1,'rgba(200,215,240,0)');q.save();q.translate(...Pt(last.x,last.d));q.scale(1,.28);q.translate(...Pt(last.x,last.d).map(v=>-v));q.fillStyle=g;q.fillRect(X(last.x,last.d)-k*4.5,Y(deck,last.d)-k*4.5,k*9,k*9);q.restore();
+      q.lineWidth=Math.max(1,k*.03);for(let i=0;i<40;i++){const an=(i*2.399)%TAU,ph=(T*1.7+i*.137)%1,r0=.8+ph*4.2,r1=r0+.45,a0=deck+.05+Math.sin(ph*Math.PI)*.5*s;
+        q.strokeStyle=`rgba(225,235,255,${(.5*s*(1-ph)).toFixed(3)})`;q.beginPath();q.moveTo(...Pt(last.x+Math.cos(an)*r0,last.d+Math.sin(an)*r0*.8,a0));q.lineTo(...Pt(last.x+Math.cos(an)*r1,last.d+Math.sin(an)*r1*.8,a0-.05));q.stroke();}}}
+  // touchdown: a ring of light and mist bursting out across the roof
+  if(t>=TD&&t<TD+.9){const e=(t-TD)/.9,r=.6+e*6.5,al=(1-e)*(1-e);q.strokeStyle=`rgba(255,236,205,${(.75*al).toFixed(3)})`;q.lineWidth=Math.max(1.5,k*.1*(1-e));q.beginPath();for(let i=0;i<=48;i++){const an=i/48*TAU,p=Pt(cx+Math.cos(an)*r,PD+Math.sin(an)*r*.85);i?q.lineTo(...p):q.moveTo(...p);}q.stroke();G(q,...Pt(cx,PD),k*(2+e*4),'255,226,190',.45*al);}
+  // the amber chase round the platform, and its seam traced in light, before it drops
+  const hz=sm(TD+TM.haz,TD+TM.haz+.2,t)*(1-sm(TD+TM.drop+TM.dropDur-.4,TD+TM.drop+TM.dropDur,t));
+  if(hz>0){const n=24,run=(T*1.4)%1;for(let i=0;i<n;i++){const u=(i/n+run)%1,per=2*(PW*2+PDH*2),s=u*per;let x,d;if(s<PW*2){x=cx-PW+s;d=PD-PDH-.12;}else if(s<PW*2+PDH*2){x=cx+PW+.12;d=PD-PDH+(s-PW*2);}else if(s<PW*4+PDH*2){x=cx+PW-(s-PW*2-PDH*2);d=PD+PDH+.12;}else{x=cx-PW-.12;d=PD+PDH-(s-PW*4-PDH*2);}
+      if(i%2===0)G(q,...Pt(x,d),k*.22,'255,170,60',.9*hz);}
+    const tr=sm(TD+TM.haz,TD+TM.haz+TM.trace,t)*(1-sm(TD+TM.drop,TD+TM.drop+.3,t)),per=[[cx-PW,PD-PDH],[cx+PW,PD-PDH],[cx+PW,PD+PDH],[cx-PW,PD+PDH],[cx-PW,PD-PDH]];
+    if(tr>0){q.strokeStyle='rgba(255,240,210,.85)';q.lineWidth=Math.max(1,k*.05);q.beginPath();let left=tr*4;q.moveTo(...Pt(...per[0]));for(let i=0;i<4&&left>0;i++){const f=Math.min(1,left);const a=per[i],b=per[i+1];q.lineTo(...Pt(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f));left-=1;}q.stroke();}}
+  q.restore();}
+function life(q,V,X2,layer){if(!on)return;if(layer==='over')calls.life++;const {T}=V,t=X2.t;if(t<0)return;const G=X2.glow,L=X2.PAD,R=X2.TW[1],TD=X2.TOUCH,AR=X2.ARRIVE,DS=X2.DESC0,PD=X2.PD;
+  if(layer==='under'){
+    if(X2.shown[1]){q.save();roofClip(q,V,R,R.deck,X2.D);pool(q,V,G,R,T);q.restore();}
+    if(!X2.shown[0])return;
+    q.save();roofClip(q,V,L,L.deck,X2.D);
+    // the shaft, from the moment the platform drops until the covers have closed over it
+    const c0=TD+TM.cover,c1=c0+TM.coverDur;if(t>=TD+TM.drop&&t<c1+.05){shaft(q,V,G,L,PD,t,TD,1);if(t>=c0)covers(q,V,G,L,PD,mj((t-c0)/TM.coverDur),0);}
+    else if(t>=c1&&t<c1+TM.seal)covers(q,V,G,L,PD,1,(t-c1)/TM.seal);
+    padFx(q,V,G,L,PD,t,TD,DS,T);
+    // the guide drone: over the pad with its beacon on the ring until the car is in its hover, then aside to its dock
+    {const pre=sm(AR-7,AR-5.5,t),aside=mj((t-AR)/2.4),x=L.px+aside*-4.6,d=PD+aside*2.6,a=L.deck+7.2-aside*6.7;if(pre>0)drone(q,V,G,x,d,a,'255,236,200',aside<.5?{a:L.deck,r:1.6,f:pre*(1-aside*2)}:null);}
+    // the edge lights run toward the ring as the car comes in
+    if(t>AR-6&&t<DS){const {X,Y,ppm}=V,k=ppm(PD),run=((t*1.6)%1);q.save();q.globalCompositeOperation='lighter';for(const dd of [PD-1.7,PD+1.7])for(let i=0;i<4;i++){const u=(run+i/4)%1,x=L.px+3.3-u*3.3;G(q,X(x,dd),Y(L.deck+.04,dd),k*.35,'255,226,170',.85*(1-u));}q.restore();}
+    // the second bay's car: parked, then rising on its lift and leaving for the lanes
+    {const o=depPose(t,X2);if(!o.gone){liftMist(q,V,G,o,L.deck,T);q.save();q.globalAlpha=o.fade===undefined?1:o.fade;if(o.d>X2.RD){X2.behindTowers(q,V);}coupe(q,V,G,o,T);q.restore();}}
+    q.restore();return;}
+  if(layer==='over'){
+    // light from the levels below rising out of the open shaft (seen from the side, at the roof's low angle), and a breath of
+    // mist escaping as the covers seal
+    if(X2.shown[0]){const t0=TD+TM.drop,c0=TD+TM.cover,c1=c0+TM.coverDur,f=sm(t0,t0+.6,t)*(1-sm(c0,c1,t));
+      if(f>0||(t>c0&&t<c1+1.6)){const {X,Y,ppm}=V,k=ppm(PD),cx=L.px;q.save();roofClip(q,V,L,L.deck,X2.D);q.globalCompositeOperation='lighter';
+        if(f>0){const yb=Y(L.deck,PD),yt=Y(L.deck+3.2,PD),x0=X(cx-PW,PD),x1=X(cx+PW,PD),g=q.createLinearGradient(0,yb,0,yt);g.addColorStop(0,`rgba(170,200,255,${(.32*f).toFixed(3)})`);g.addColorStop(1,'rgba(170,200,255,0)');
+          q.fillStyle=g;q.beginPath();q.moveTo(x0,yb);q.lineTo(x1,yb);q.lineTo(x1+k*.4,yt);q.lineTo(x0-k*.4,yt);q.closePath();q.fill();
+          for(let i=0;i<7;i++){const u=(i+.5)/7,x=lerp(x0,x1,u),fl=.5+.5*Math.sin(T*1.3+i*1.7);q.strokeStyle=`rgba(200,220,255,${(.12*f*fl).toFixed(3)})`;q.lineWidth=Math.max(1,k*.12);q.beginPath();q.moveTo(x,yb);q.lineTo(x+(u-.5)*k*.6,Y(L.deck+2.6,PD));q.stroke();}   // faint rays
+          G(q,X(cx,PD),yb,k*3,'150,190,255',.28*f);}
+        for(let m=0;m<8;m++){const ph=((t-c0)/2.4+m/8)%1,live=t>c0&&t<c1+1.6?1-sm(c1+.6,c1+1.6,t):0;if(live<=0)break;const x=cx+(((m*.618)%1)-.5)*PW*1.6,a=L.deck+.2+ph*2.2,r=k*(.4+ph*1.2);
+          const g=q.createRadialGradient(X(x,PD),Y(a,PD),0,X(x,PD),Y(a,PD),r);g.addColorStop(0,`rgba(210,225,245,${(.12*(1-ph)*live).toFixed(3)})`);g.addColorStop(1,'rgba(210,225,245,0)');q.fillStyle=g;q.fillRect(X(x,PD)-r,Y(a,PD)-r,r*2,r*2);}
+        q.restore();}}
+    // the cleaner, across the wet pad once the covers are sealed
+    const c2=TD+TM.clean;if(X2.shown[0]&&t>c2&&t<c2+TM.cleanDur){const {X,Y,ppm}=V,u=mj((t-c2)/TM.cleanDur),x=L.px+3-u*6,d=PD+.6*Math.sin(u*TAU),k=ppm(d);q.save();roofClip(q,V,L,L.deck,X2.D);
+      q.fillStyle='rgba(30,34,44,.96)';q.beginPath();q.ellipse(X(x,d),Y(L.deck+.08,d),.45*k,.12*k,0,0,TAU);q.fill();q.save();q.globalCompositeOperation='lighter';G(q,X(x+.4,d),Y(L.deck+.1,d),k*.3,'150,220,255',.8);
+      for(let m=0;m<5;m++){const f=(T*2+m/5)%1;q.fillStyle=`rgba(200,220,240,${(.12*(1-f)).toFixed(3)})`;q.beginPath();q.ellipse(X(x-.4-f*.8,d),Y(L.deck+.1+f*.3,d),k*(.2+f*.4),k*(.06+f*.1),0,0,TAU);q.fill();}q.restore();q.restore();}
+    return;}}
+// the landing car: it dips on its suspension and settles; then down with the platform, seen through the opening, and gone
+function car(q,V,o,X2){if(!on)return false;last=o;const t=X2.t,TD=X2.TOUCH,L=X2.PAD;if(t<TD)return false;calls.car++;
+  const st=t-TD,dip=st<TM.settle?-.16*Math.exp(-st*5)*Math.sin(st*Math.PI/TM.settle*2.2):0,z=zAt(t,TD);
+  if(z>=TM.depth-.01&&t>TD+TM.drop+TM.dropDur)return true;   // down, out of sight
+  const o2={...o,a:o.a+dip-z,thr:0};q.save();if(z>0){const {Y,W,H}=V,ye=Y(L.deck,X2.PD-PDH);q.beginPath();q.rect(-20,-H,W+40,ye+H);q.clip();}X2.drawCar(q,V,o2,V.T);q.restore();return true;}
+// a glance down at the roof while the car lands and goes down, and back up as the climb carries on
+function tilt(){if(!on)return 0;const s=SP.state&&SP.state(),tm=SP.times&&SP.times();if(!s||!s.started||!tm)return 0;const t=s.t;return .095*sm(tm.hover-2.6,tm.hover-.6,t)*(1-sm(tm.touchdown+HOLD-.6,tm.touchdown+HOLD+2,t));}
+// the climb keeps crawling past the sky park until the covers have sealed, then picks up (it wraps the slow stretch's speed,
+// whatever else sets it, so it plays the same with or without the game's own pacing)
+{const Z=AS&&AS.zones&&AS.zones(),z=Z?Z.find(z=>z[0]===456&&z[1]===468):null;if(z){let v=z[2];const slow=v;Object.defineProperty(z,2,{configurable:true,enumerable:true,set(n){v=n;},
+  get(){if(!on||!SP.state)return v;const st=SP.state(),since=st.started&&st.sinceTouch!==null?st.sinceTouch:-99;return since<0?v:slow+(Math.max(v,slow)-slow)*sm(HOLD,HOLD+2,since);}});}}
+function set(v){on=!!v;last=null;SP.hooks({life:on?life:null,car:on?car:null});AS&&AS.setTilt&&AS.setTilt(on?tilt:null);}
+window.FPSkyLife={set,get on(){return on;},calls:()=>Object.assign({},calls)};
+})();
+
+</script>
+<script>
+/* False Parallel scene · penthouse / Room 1 · the ride up: set pieces in depth (review module, 2 Dec 2026; the owner: "some of
+   the assets we've designed aren't 3D and look awkward when you're looking at them from an angle ... the pool and the woman
+   standing on the balcony. Please review these assets and others"). It uses review hooks in ascent-life.js
+   (FPLife.setDepth({luxe, bridge})) and ascent-luxe-rooms.js (FPSkyLounge.set) and changes no other file. Inert until
+   FPDepth.set(true). Everything is drawn with the ride's own projection, P(x, a, d), so each piece turns as you rise past it:
+   below it you look up at its underside, level with it you see its edge, above it you look down onto its floor.
+   - the garden (324 m): its trees stand at different depths on the terrace, each in a stone planter lit from below, on a bed
+     of green; glass runs along its front and its open end; two people at the rail.
+   - the pools (352.8 and 345.6 m): each a basin of water you look into: its surface, rippling, seen from above; its glass
+     front and open end glowing aqua, with its waterline; the swimmer a shape in the water; the upper pool's canopy on two
+     slim columns at its open corners. The waterfall still spills over the upper pool's front.
+   - the gallery (374.4 m): a room behind the left tower's glass corner, with its floor, ceiling and far wall going back, the
+     painting on the back wall under its light.
+   - the sky lounge (390 m): a glass room with a floor, a roof and a back wall; the tables, diners and pendants stand inside
+     it, at their depth; its slab underneath and its roof above show as you pass.
+   - the woman's terrace (403.2 m): rails of glass round its three open sides, nothing taller, so she looks out over the
+     canyon to the valley; her home's lit doors are in the tower's side wall behind her shoulder, their light on the deck.
+   - the market's footbridges (150–280 m): covered walkways with a deck, a roof, glass on both sides; the stalls along the
+     back, the people along the front, the deck's top or underside and the roof's top or underside showing as you pass.
+   Every terrace stands on a solid slab like the towers' own floors: an opaque paved deck, an underside in shadow, and real
+   thickness, its stone band carried round the open end. Floors and ceilings are opaque; only glass is see-through. */
+(()=>{
+const LF=window.FPLife,SL=window.FPSkyLounge;if(!LF||!LF.setDepth)return;
+let on=false;const calls={luxe:0,lounge:0,bridge:0};   // (calls: for tools/playtest.py)
+const TAU=Math.PI*2,S=Math.sin;
+const hash=(a,b,c)=>{const v=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return v-Math.floor(v);};
+// the ride's projection, and shapes in the world
+function kit(q,V){const {X,Y}=V,P=(x,a,d)=>[X(x,d),Y(a,d)];
+  const poly=(pts,fill)=>{q.beginPath();pts.forEach(([x,a,d],i)=>{const p=P(x,a,d);i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]);});q.closePath();if(fill){q.fillStyle=fill;q.fill();}};
+  const flat=(x0,x1,d0,d1,a,fill)=>poly([[x0,a,d0],[x1,a,d0],[x1,a,d1],[x0,a,d1]],fill);   // a horizontal rectangle
+  const wallX=(x,d0,d1,a0,a1,fill)=>poly([[x,a0,d0],[x,a0,d1],[x,a1,d1],[x,a1,d0]],fill);   // a vertical face across depth, at x
+  const wallD=(d,x0,x1,a0,a1,fill)=>poly([[x0,a0,d],[x1,a0,d],[x1,a1,d],[x0,a1,d]],fill);   // a vertical face facing you, at depth d
+  const line=(A,B,col,w)=>{const a=P(...A),b=P(...B);q.strokeStyle=col;q.lineWidth=w||1;q.beginPath();q.moveTo(a[0],a[1]);q.lineTo(b[0],b[1]);q.stroke();};
+  return{q,P,poly,flat,wallX,wallD,line};}
+// a railing along an edge, like the towers' own balconies: a clear glass pane with a sheen across it, slim steel posts,
+// a bright steel handrail on top, and a dark shoe along its foot. A..B are [x, d] on the floor at a.
+function rail(K,V,A,B,a,h=1.1){const {ppm}=V,q=K.q,k=ppm((A[1]+B[1])/2),len=Math.hypot(B[0]-A[0],B[1]-A[1]),at=u=>[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u];
+  K.poly([[A[0],a,A[1]],[B[0],a,B[1]],[B[0],a+h,B[1]],[A[0],a+h,A[1]]],'rgba(170,200,235,.13)');   // the glass
+  const n=Math.max(1,Math.round(len/1.6));for(let i=0;i<n;i++){const u0=(i+.15)/n,u1=(i+.42)/n,p=at(u0),r=at(u1),p2=at(u0+.08/n),r2=at(u1+.08/n);   // its sheen
+    K.poly([[p[0],a+.1,p[1]],[r[0],a+.1,r[1]],[r2[0],a+h-.1,r2[1]],[p2[0],a+h-.1,p2[1]]],'rgba(225,238,255,.07)');}
+  K.line([A[0],a+.04,A[1]],[B[0],a+.04,B[1]],'#25242b',Math.max(1,k*.08));   // its shoe
+  for(let i=0;i<=n;i++){const p=at(i/n);K.line([p[0],a,p[1]],[p[0],a+h,p[1]],'#8f8c97',Math.max(1,k*.045));}   // its posts
+  K.line([A[0],a+h-.05,A[1]],[B[0],a+h-.05,B[1]],'#55525c',Math.max(1,k*.05));K.line([A[0],a+h,A[1]],[B[0],a+h,B[1]],'#dcd8e0',Math.max(1.2,k*.06));}   // its handrail
+const railX=(K,V,x,d0,d1,a,h)=>rail(K,V,[x,d0],[x,d1],a,h),railD=(K,V,d,x0,x1,a,h)=>rail(K,V,[x0,d],[x1,d],a,h);
+/* a solid slab, like the towers' own floors: an opaque stone deck on top (paler toward you, with its paving joints), an
+   opaque underside in shadow with a strip of light at its edge, and real thickness, its stone band carried round the open
+   end (ox: the x of the end that faces into the canyon). Its front band, at d0, is drawn last by each piece, in front of
+   what stands on it. o.under(q, box) draws on the underside: the pool's light on its canopy. */
+function slab(K,V,x0,x1,d0,d1,a,ox,th=.45,o={}){const {Y,alt}=V,q=K.q;
+  if(alt>a&&o.roof){K.flat(x0,x1,d0,d1,a,'#1b1a21');K.line([x0,a,d0],[x1,a,d0],'rgba(236,196,120,.45)',1);}   // a roof: dark, its edge lit
+  else if(alt>a){K.flat(x0,x1,d0,d1,a,null);const g=q.createLinearGradient(0,Y(a,d1),0,Y(a,d0));g.addColorStop(0,'#35333b');g.addColorStop(1,'#57534f');q.fillStyle=g;q.fill();
+    for(let d=d0+1.5;d<d1-.2;d+=1.5)K.line([x0,a,d],[x1,a,d],'rgba(20,18,24,.35)',1);for(let x=x0+1.5;x<x1-.2;x+=1.5)K.line([x,a,d0],[x,a,d1],'rgba(20,18,24,.25)',1);}   // its paving
+  else if(alt<a-th){K.flat(x0,x1,d0,d1,a-th,null);const g=q.createLinearGradient(0,Y(a-th,d0),0,Y(a-th,d1));g.addColorStop(0,'#0c0d12');g.addColorStop(1,'#16161c');q.fillStyle=g;q.fill();
+    if(o.under){q.save();q.clip();const A=K.P(x0,a-th,d0),B=K.P(x1,a-th,d1);o.under(q,{x:Math.min(A[0],B[0]),y:Math.min(A[1],B[1]),w:Math.abs(B[0]-A[0]),h:Math.abs(B[1]-A[1])});q.restore();}}
+  if(ox!=null){K.wallX(ox,d0,d1,a-th,a,'#4e4a46');K.wallX(ox,d0,d1,a-.14,a,'#b3aea6');K.line([ox,a-th,d0],[ox,a-th,d1],'rgba(255,214,160,.35)',1);}}   // its open end: the stone band
+function edge(K,x0,x1,d,a,th=.45){K.wallD(d,x0,x1,a-th,a,'#625e59');K.wallD(d,x0,x1,a-.14,a,'#b3aea6');K.line([x0,a-th,d],[x1,a-th,d],'rgba(255,214,160,.4)',1);}   // its front band
+
+/* ---------- the garden ---------- */
+function garden(q,V,L,a){const K=kit(q,V),{X,Y,ppm,T,alt}=V,P=K.P;
+  railD(K,V,43.88,3,13.2,a);railX(K,V,3.12,34,43.88,a);   // railings along its back and its open end (before its slab, which hides them from below)
+  slab(K,V,3,13.2,34,44,a,3);
+  if(alt>a)for(const [x,d,w,dd] of [[3.6,34.6,9,8.8],[4.2,38,3.4,4.6]]){K.flat(x,x+w,d,d+dd,a+.02,'#1f3324');}   // a bed of green
+  const trees=[['maple',5.4,41.2,1,.31],['olive',8.6,37.4,.9,.57],['pine',11.3,40.6,1,.83]].sort((u,v)=>v[2]-u[2]);
+  for(const [kind,x,d,sc,seed] of trees){const k=ppm(d);
+    // its planter: a stone box, its top seen from above, lit from below
+    const w=.9;K.wallD(d-w,x-w,x+w,a,a+.7,'#4b4843');K.wallX(x-w,d-w,d+w,a,a+.7,'#38352f');if(alt>a+.7)K.flat(x-w,x+w,d-w,d+w,a+.7,'#24301f');
+    L.light(q,X(x,d-w),Y(a+.7,d-w),k*2.2,'255,214,150',.35);
+    L.tree(q,X(x,d),Y(a+.7,d),k,T,kind,seed,sc);}
+  for(const [x,d,lit] of [[6.2,35.4,1],[6.9,35.7,-1]])L.person(q,X(x,d),Y(a,d),ppm(d),{lit,role:'garden'});
+  railD(K,V,34.12,3,13.2,a);edge(K,3,13.2,34,a);}
+
+/* ---------- a pool you look into ---------- */
+// the back of its deck, drawn before its slab so the slab hides it from below: a stone wall with warm slots of light in
+// it holding up the canopy (o.back), or a railing; and the canopy's far column
+function basinBack(q,V,L,a,x0,x1,d0,d1,o){const K=kit(q,V),{X,Y,ppm}=V,od1=d1-(o.back?1.2:.7);
+  if(o.back){const ca=a+o.canopy,bd=d1-.1;K.wallD(bd,x0,x1,a,ca,'#1a191f');for(const sx of [5.2,8.1,11])K.wallD(bd,sx-.07,sx+.07,a+.3,ca-.3,'rgba(255,206,150,.7)');
+    L.light(q,X(8.1,bd),Y(a+1.4,bd),ppm(bd)*4.5,'255,206,150',.16);K.line([x0,ca,bd],[x1,ca,bd],'rgba(236,196,120,.4)',1);}
+  else railD(K,V,d1-.12,x0,x1,a);
+  if(o.canopy){const ca=a+o.canopy;K.wallD(od1,x0+.1,x0+.32,a,ca,'#1a1b22');}}
+
+/* A tank standing on its slab: glass walls on the open end and the front, the water filling it right to the far end, a
+   pale stone coping round all four sides on top, the far wall's tiles showing above the waterline. From above you look
+   down onto the water, its light moving in a net across it and the swimmer under it; from below and level you see the
+   water's body through the glass, its line bright across it. o.back: a stone wall at the back of the deck, warm slots of
+   light in it, holding up the canopy; otherwise a railing. */
+function basin(q,V,L,a,x0,x1,d0,d1,o){const K=kit(q,V),{X,Y,ppm,T,alt}=V,rim=a+1.2,wl=a+1.1,t=.28,ox0=x0+.15,ox1=x1,od0=d0+.15,od1=d1-(o.back?1.2:.7),i0=ox0+t,i1=ox1-.05,e0=od0+t,e1=od1-t;
+  // the water from above: its surface filling the tank, deep in the middle and pale toward you, its light netting across it
+  if(alt>wl){K.flat(i0,i1,e0,e1,wl,null);const g=q.createLinearGradient(0,Y(wl,e1),0,Y(wl,e0));g.addColorStop(0,'#0f557d');g.addColorStop(.6,'#1a78a8');g.addColorStop(1,'#2a95c4');q.fillStyle=g;q.fill();
+    const O=K.P(i0,wl,e0),U=K.P(i1,wl,e0),W=K.P(i0,wl,e1);q.save();K.flat(i0,i1,e0,e1,wl,null);q.clip();q.transform(U[0]-O[0],U[1]-O[1],W[0]-O[0],W[1]-O[1],O[0],O[1]);
+    q.globalCompositeOperation='lighter';q.lineWidth=.004;const nx=Math.round((i1-i0)/.9),ny=Math.round((e1-e0)/.9);
+    for(let j=0;j<=ny;j++)for(let i2=0;i2<=nx;i2++){const cx=(i2+.5*S(T*.7+j*1.3+i2))/nx,cy=(j+.4*S(T*.6+i2*1.7+j*.5))/ny,r=.6/nx;q.strokeStyle=`rgba(175,240,255,${(.2+.12*S(T*1.1+i2+j*2)).toFixed(3)})`;
+      q.beginPath();for(let m=0;m<=6;m++){const an=m/6*TAU,rr=r*(1+.25*S(an*3+T+i2));const px=cx+Math.cos(an)*rr,py=cy+Math.sin(an)*rr*nx/ny;m?q.lineTo(px,py):q.moveTo(px,py);}q.stroke();}
+    if(o.swimmer){q.globalCompositeOperation='source-over';const sx=.15+((T*.05)%1)*.7,sy=.42;q.fillStyle='rgba(6,34,58,.55)';q.beginPath();q.ellipse(sx,sy,.07,.05,0,0,TAU);q.fill();
+      q.strokeStyle='rgba(6,34,58,.5)';q.lineWidth=.012;const st=S(T*2.4);q.beginPath();q.moveTo(sx+.05,sy-.02);q.lineTo(sx+.1,sy-.08*st);q.moveTo(sx+.05,sy+.02);q.lineTo(sx+.1,sy+.08*st);q.moveTo(sx-.06,sy);q.lineTo(sx-.11,sy+.02*st);q.stroke();}
+    q.restore();q.save();q.globalCompositeOperation='lighter';L.light(q,X((i0+i1)/2,(e0+e1)/2),Y(wl,(e0+e1)/2),ppm(e0)*3.5,'170,236,246',.2);q.restore();}
+  K.wallD(e1,i0,i1,wl,rim,'#0e4c6e');for(let x=i0+.5;x<i1;x+=.5)K.line([x,wl,e1],[x,rim,e1],'rgba(140,210,235,.18)',1);   // the far wall's tiles above the water
+  if(alt>rim){for(const [a0,a1,b0,b1] of [[ox0,ox1,e1,od1],[ox0,i0,e0,e1],[ox0,ox1,od0,e0]])K.flat(a0,a1,b0,b1,rim,'#cdc7be');   // its coping, all round
+    K.line([i0,rim,e0],[i1,rim,e0],'rgba(255,255,255,.35)',1);K.line([i0,rim,e0],[i0,rim,e1],'rgba(255,255,255,.3)',1);}
+  // the swimmer seen through the glass, from below
+  if(o.swimmer&&alt<=wl){const sx=i0+1.2+((T*.05)%1)*(i1-i0-2.4),sd=e0+1.6,k=ppm(sd),p=K.P(sx,a+.8,sd);q.fillStyle='rgba(6,30,52,.9)';q.beginPath();q.ellipse(p[0],p[1],k*.9,k*.16,0,0,TAU);q.fill();q.beginPath();q.arc(p[0]+k*.95,p[1]-k*.05,k*.13,0,TAU);q.fill();}
+  // its glass walls, the open end and the front: the water's body up to its line, clear glass above it with the coping's edge
+  for(const wall of [(b,c,f)=>K.wallX(ox0,od0,od1,b,c,f),(b,c,f)=>K.wallD(od0,ox0,ox1,b,c,f)]){
+    wall(a,wl,null);const g=q.createLinearGradient(0,Y(wl,od0),0,Y(a,od0));g.addColorStop(0,'rgba(48,160,205,.86)');g.addColorStop(.25,'rgba(30,125,180,.86)');g.addColorStop(1,'rgba(12,70,115,.9)');q.fillStyle=g;q.fill();
+    wall(wl,rim,'rgba(150,205,235,.16)');wall(rim-.05,rim,'#cdc7be');}
+  q.save();q.globalCompositeOperation='lighter';
+  K.line([ox0,wl,od1],[ox0,wl,od0],'rgba(210,250,255,.8)',1.2);K.line([ox0,wl,od0],[ox1,wl,od0],'rgba(210,250,255,.8)',1.2);   // the waterline
+  L.light(q,X((ox0+ox1)/2,od0),Y(a+.6,od0),ppm(od0)*4,'120,220,245',.2);q.restore();
+  K.line([ox0,a,od0],[ox0,rim,od0],'rgba(220,235,255,.45)',1);   // the glass's corner
+  if(o.canopy){const ca=a+o.canopy;K.wallD(od0,x0+.1,x0+.32,a,ca,'#22232b');K.line([x0+.32,a,od0],[x0+.32,ca,od0],'rgba(205,222,245,.3)',1);}   // the canopy's near column
+  edge(K,x0,x1,d0,a);}
+
+/* ---------- the gallery: a room behind the left tower's glass corner ---------- */
+function gallery(q,V,L,a){const K=kit(q,V),{X,Y,ppm,T,alt}=V,x0=-24,x1=-13,d0=34,d1=40,h=7.2,top=a+h;
+  // the back wall, with the painting under its light (the game's own drawing, placed on the far wall)
+  L.gallery(q,X(x0,d1),Y(top,d1),X(x1,d1)-X(x0,d1),Y(a,d1)-Y(top,d1),ppm(d1),T,{at:.45});
+  // the inside of its far side wall, its floor, its ceiling with a seam of light
+  K.wallX(x0,d0,d1,a,top,'#131218');
+  {K.flat(x0,x1,d0,d1,a,null);const g=q.createLinearGradient(0,Y(a,d1),0,Y(a,d0));g.addColorStop(0,'#1d1b21');g.addColorStop(1,'#2a272d');q.fillStyle=g;q.fill();}
+  K.flat(x0,x1,d0,d1,top,'#0d0d12');K.line([x0+.5,top,d0+.4],[x1-.5,top,d0+.4],'rgba(255,214,160,.35)',1);
+  L.light(q,X(x0+(x1-x0)*.45,d1),Y(a,d1),ppm(d1)*3.6,'255,214,170',.16);   // the light's pool on the floor
+  // its glass: the front and the corner, faint reflections, a thin frame
+  K.wallD(d0,x0,x1,a,top,'rgba(200,214,240,.05)');K.wallX(x1,d0,d1,a,top,'rgba(200,214,240,.06)');
+  K.line([x1,a,d0],[x1,top,d0],'rgba(205,222,245,.35)',1);K.line([x0,top,d0],[x1,top,d0],'rgba(205,222,245,.25)',1);K.line([x1,top,d0],[x1,top,d1],'rgba(205,222,245,.2)',1);}
+
+/* ---------- the woman on her terrace ---------- */
+function woman(q,V,L,a,figure){const K=kit(q,V),{X,Y,ppm,T,alt}=V;
+  // her home's doors, in the tower's own side wall behind her shoulder: lit, their light spilling onto the terrace
+  K.wallX(13.2,34,41.6,a,a+3.4,'#121117');
+  K.wallX(13.2,35.8,39.8,a,a+2.8,'rgba(255,200,150,.3)');for(const d of [37.1,38.5])K.line([13.2,a,d],[13.2,a+2.8,d],'rgba(40,30,26,.8)',1);
+  K.line([13.2,a+2.8,35.8],[13.2,a+2.8,39.8],'rgba(236,196,120,.55)',1);
+  railD(K,V,41.48,4.12,13.2,a);railX(K,V,4.12,34.12,41.48,a);   // railings along the back and the open end: rails only, nothing taller, so the canyon and the valley stay open to her
+  slab(K,V,4,13.2,34,41.6,a,4);
+  if(alt>a)K.flat(9.6,13.2,35.8,39.8,a+.01,'rgba(255,200,150,.1)');L.light(q,X(13.2,37.8),Y(a+1.2,37.8),ppm(37.8)*3.4,'255,206,170',.28);
+  figure(q,X(7,35.4),Y(a,35.4),ppm(35.4),{gown:1,body:'#1c1422',sheen:'#5a3a5c',rim:'255,200,230',hair:'up',arm:'glass',face:-1});   // she looks out across the canyon to the valley; she does not wave
+  railD(K,V,34.12,4.12,13.2,a);edge(K,4,13.2,34,a);}
+
+/* ---------- the upper echelon's set pieces, in depth (replacing ascent-life.js's luxe) ---------- */
+function luxe(q,V,c){if(!on)return false;calls.luxe++;const {X,Y,ppm,T,H}=V,L=c.L,L2=c.lux,on2=(a,up,down)=>{const y=Y(a,34);return y+ppm(34)*down>0&&y-ppm(34)*up<H;};
+  if(on2(L2.garden,9,2))garden(q,V,L,L2.garden);
+  if(on2(L2.pool,6,11)){const P=(x,a,d)=>[X(x,d),Y(a,d)];
+    const K=kit(q,V);basinBack(q,V,L,L2.plunge,5,13.2,34,42,{});slab(K,V,5,13.2,34,42,L2.plunge,5);basin(q,V,L,L2.plunge,5,13.2,34,42,{});
+    basinBack(q,V,L,L2.pool,3,13.2,34,44,{canopy:2.9,back:1});slab(K,V,3,13.2,34,44,L2.pool,3);basin(q,V,L,L2.pool,3,13.2,34,44,{canopy:2.9,swimmer:1,back:1});
+    slab(K,V,3,13.2,34,44,L2.pool+3.2,3,.3,{roof:1,under:L.underLight(T)});edge(K,3,13.2,34,L2.pool+3.2,.3);   // its canopy
+    L.waterfall(q,X(6.2,34.15),Y(L2.pool+1.2,34.15),X(10.6,34.15)-X(6.2,34.15),Y(L2.plunge+1.2,34.15),ppm(34),T);}   // (the waterfall: over the upper pool's front lip, into the plunge)
+  if(on2(L2.gallery,8,1))gallery(q,V,L,L2.gallery);
+  if(on2(L2.woman,4,2))woman(q,V,L,L2.woman,c.figure);
+  return true;}
+
+/* ---------- the sky lounge: a glass room between the towers ---------- */
+function lounge(q,V,LG,c){if(!on)return false;const {X,Y,ppm,T,alt,H}=V,L=c.L,a=LG.a,h=LG.h,top=a+h,d0=LG.d,d1=LG.d+6,x0=-13,x1=13,dm=(d0+d1)/2;
+  const yb=Y(a,d0),yt=Y(top,d0),k0=ppm(d0);if(yb<-k0*3||yt>H+k0*3)return true;calls.lounge++;const K=kit(q,V);
+  // its back wall of glass, warm, its gold mullions fainter beyond
+  K.wallD(d1,x0,x1,a,top,'rgba(60,40,24,.45)');for(let i=0;i<=8;i++){const mx=x0+(x1-x0)*i/8;K.line([mx,a,d1],[mx,top,d1],'rgba(180,146,90,.4)',Math.max(1,ppm(d1)*.06));}
+  // its ceiling seen from below, its floor seen from above, both warm
+  if(alt<top){K.flat(x0,x1,d0,d1,top,'#2e2016');}
+  if(alt>a){K.flat(x0,x1,d0,d1,a+.01,'#4a3222');}
+  {K.wallD(d0,x0,x1,a,top,null);const g=q.createLinearGradient(0,yt,0,yb);g.addColorStop(0,'rgba(255,214,160,.08)');g.addColorStop(1,'rgba(255,190,120,.18)');q.fillStyle=g;q.fill();}
+  // inside, at their depth: pendants down the middle, three tables, the diners, the host
+  for(let i=0;i<9;i++){const px=x0+(x1-x0)*(i+.5)/9,cy=top-1.75;K.line([px,top,dm],[px,cy,dm],'rgba(30,24,20,.8)',Math.max(1,ppm(dm)*.03));L.light(q,X(px,dm),Y(cy,dm),ppm(dm)*.8,c.LAMP,.75);}
+  for(let t=0;t<3;t++){const tx=x0+(x1-x0)*(.18+t*.32),td=dm;
+    for(const [sx,sd,lit] of [[tx-.6,td+.75,1],[tx+.6,td+.75,-1]])L.person(q,X(sx,sd),Y(a,sd),ppm(sd),{sit:1,lit,look:(t*.31+sx*.01+.11)%1,role:'lounge'});   // across the table
+    K.flat(tx-1.1,tx+1.1,td-.45,td+.45,a+.75,'rgba(14,11,12,.96)');K.wallD(td-.45,tx-1.1,tx+1.1,a+.7,a+.75,'rgba(10,8,10,.96)');K.line([tx,a,td],[tx,a+.7,td],'rgba(10,8,10,.96)',Math.max(1,ppm(td)*.08));
+    L.light(q,X(tx,td),Y(a+.9,td),ppm(td)*.5,c.CANDLE,.8*(.85+.15*Math.sin(T*8+t)));
+    for(const [sx,sd,lit] of [[tx-.6,td-.75,1],[tx+.6,td-.75,-1]])L.person(q,X(sx,sd),Y(a,sd),ppm(sd),{sit:1,lit,look:(t*.47+sx*.01+.61)%1,role:'lounge'});}   // this side
+  L.person(q,X(x0+(x1-x0)*.92,d0+1.2),Y(a,d0+1.2),ppm(d0+1.2),{gown:1,lit:-1,look:.83,role:'host'});
+  // its front glass and gold frame
+  K.wallD(d0,x0,x1,a,top,'rgba(200,214,240,.05)');K.wallD(d0,x0,x1,top-.1,top,'rgba(236,196,120,.85)');K.wallD(d0,x0,x1,a,a+.06,'rgba(236,196,120,.85)');
+  for(let i=0;i<=8;i++){const mx=x0+(x1-x0)*i/8;K.line([mx,a,d0],[mx,top,d0],'rgba(180,146,90,.75)',Math.max(1,k0*.08));}
+  // its slab under it and its roof over it, seen as you pass
+  K.wallD(d0,x0,x1,a-.7,a,'#0b0c12');if(alt<a-.7){K.flat(x0,x1,d0,d1,a-.7,'#0a0b10');}K.line([x0,a-.7,d0],[x1,a-.7,d0],'rgba(255,214,160,.5)',Math.max(1,k0*.04));
+  K.wallD(d0,x0,x1,top,top+.3,'#15151b');if(alt>top+.3){K.flat(x0,x1,d0,d1,top+.3,'#1a1a21');K.line([x0,top+.3,d0],[x1,top+.3,d0],'rgba(236,196,120,.6)',1);}
+  L.light(q,X(0,d0),yb,(X(x1,d0)-X(x0,d0))*.6,c.WARM,.18);return true;}
+
+/* ---------- the market's footbridges, in depth ---------- */
+function bridge(q,V,b,c){if(!on)return false;const {X,Y,ppm,T,dt,W,H}=V,k=ppm(b.d),y=Y(b.a,b.d);if(y<-k*5||y-k*5>H)return true;calls.bridge++;
+  const K=kit(q,V),alt=V.alt,a=b.a,d0=b.d,d1=b.d+2.6,ds=b.d+1.8,inC=b.d<=42,x0=inC?-13:-90,x1=inC?13:90,ra=a+3.2;
+  // the glass on its far side, and its deck seen from above
+  railD(K,V,d1-.1,x0,x1,a);if(alt>a)K.flat(x0,x1,d0,d1,a,'#262832');
+  // its roof seen from below, warm with the light inside
+  if(alt<ra){K.flat(x0,x1,d0,d1,ra,'#1a1416');K.flat(x0,x1,d0,d1,ra,'rgba(255,190,120,.1)');}
+  {K.wallD(d0,x0,x1,a,ra,null);const g=q.createLinearGradient(0,Y(ra,d0),0,y);g.addColorStop(0,'rgba(255,170,90,.08)');g.addColorStop(1,'rgba(255,200,130,.18)');q.fillStyle=g;q.fill();}   // its warm interior
+  // the stalls, along the back: lit counters, striped awnings, steam
+  {const k2=ppm(ds),y2=Y(a,ds);for(const s of b.stalls){const sx=X(s.x,ds),sw=k2*3.2;q.fillStyle='rgba(255,210,150,.8)';q.fillRect(sx-sw/2,y2-k2*1.05,sw,k2*1.0);q.fillStyle='rgba(60,36,24,.75)';q.fillRect(sx-sw/2,y2-k2*.45,sw,k2*.4);
+    if(alt>a+1.05)K.flat(s.x-1.6,s.x+1.6,ds-.5,ds,a+1.05,'rgba(255,214,160,.55)');   // its counter's top, from above
+    for(let i=0;i<6;i++){q.fillStyle=i%2?`rgba(${s.awn},.9)`:'rgba(250,245,235,.9)';q.beginPath();q.moveTo(sx-sw/2+i*sw/6,y2-k2*2.3);q.lineTo(sx-sw/2+(i+1)*sw/6,y2-k2*2.3);q.lineTo(sx-sw/2+(i+1)*sw/6,y2-k2*1.9);q.quadraticCurveTo(sx-sw/2+(i+.5)*sw/6,y2-k2*1.75,sx-sw/2+i*sw/6,y2-k2*1.9);q.closePath();q.fill();}
+    if(s.food){for(let i=0;i<4;i++){const u=((T*.35+i/4+s.x)%1+1)%1;q.fillStyle=`rgba(${u<.35?'255,190,120':'230,225,235'},${(1-u)*.2})`;q.beginPath();q.arc(sx+S(u*5+i)*k2*.3,y2-k2*2.4-u*k2*2.6,k2*(.25+u*.6),0,TAU);q.fill();}}}}
+  // the people, along the front
+  if(c.BRG)c.BRG(q,V,b,y,k,c.LM);else for(const p of b.people){p.x+=p.v*dt;if(p.x>13)p.x=-13;if(p.x<-13)p.x=13;p.ph+=Math.abs(p.v)*dt*3;c.figure(q,X(p.x,b.d),y,k,{walk:1,ph:p.ph,face:p.v>0?1:-1,body:p.body,coat:p.coat,hair:p.hair,rim:'255,200,140'});}
+  // its deck's edge, its underside from below with a strip of light, its front glass
+  K.wallD(d0,x0,x1,a-.55,a,'#1b1d26');if(alt<a-.55)K.flat(x0,x1,d0,d1,a-.55,'#15161d');K.line([x0,a-.55,d0],[x1,a-.55,d0],'rgba(255,190,120,.55)',Math.max(1,k*.07));
+  railD(K,V,d0+.1,x0,x1,a);
+  // its roof's edge and, from above, its top; where it meets the walls
+  K.wallD(d0,x0,x1,ra,ra+.25,'#14161d');if(alt>ra+.25)K.flat(x0,x1,d0,d1,ra+.25,'#191b23');
+  if(inC){for(const e of [x0,x1])K.wallD(d0,e-.25,e+.25,a-.6,ra+.35,'#101117');}
+  return true;}
+
+function set(v){on=!!v;LF.setDepth({luxe:on?luxe:null,bridge:on?bridge:null});SL&&SL.set(on?lounge:null);}
+window.FPDepth={set,get on(){return on;},calls:()=>Object.assign({},calls)};
+})();
+
+</script>
+<script>
 /* False Parallel · the approved features, switched on (28 Nov 2026; the owner approved the three review pages, "Go ahead with
    1, 2 and 3", and chose -24 LUFS, the lock you look under, The Watcher's old touch left unexplained, and the title line
    "A Bleach Production"). Each part keeps its own module and its own switch; this file only turns them on in the game.
@@ -13147,7 +13719,11 @@ window.claude?.hot?.ready?window.claude.hot.ready(startGame):startGame(window.cl
    - The polish (polish.js): grade and glow, the floor plan, close-ups, the door log and end card, the title, glints and bokeh,
      input, and the sky park's pacing.
    - Finished surfaces (surfaces.js; approved 28 Nov 2026, "This is good. Approved."): the shell's roof and the sky park's
-     roofs wet and finished, and each tower outside the glass with its own windows. */
+     roofs wet and finished, and each tower outside the glass with its own windows.
+   - The flock caught in the glitch, with the drones in its holes (flock-glitch.js), and the sky park's life (skypark-life.js):
+     the landing, the car lowered out of sight, the coupé leaving, the pool, the glance down (approved 12 Dec 2026, "Approved.").
+   - The set pieces in depth (depth.js; approved 12 Dec 2026): the garden, the pools, the gallery, the sky lounge, the woman's
+     terrace and the market's bridges as rooms and terraces with solid floors and railings, seen from below and above. */
 (()=>{const w=window;
   try{w.FPAudio&&w.FPAudio.setLoudness&&w.FPAudio.setLoudness('console');}catch(e){}
   w.FPGuideQuiet&&w.FPGuideQuiet.set(true);
@@ -13155,6 +13731,9 @@ window.claude?.hot?.ready?window.claude.hot.ready(startGame):startGame(window.cl
   w.FPPuzzles2&&w.FPPuzzles2.set(true);
   if(w.FPPolish)w.FPPolish.names().forEach(n=>w.FPPolish.set(n,true));
   w.FPSurfaces&&w.FPSurfaces.set({pads:true,windows:true});
+  w.FPFlockGlitch&&w.FPFlockGlitch.set({flock:true,drones:true});
+  w.FPSkyLife&&w.FPSkyLife.set(true);
+  w.FPDepth&&w.FPDepth.set(true);
 })();
 
 </script>
