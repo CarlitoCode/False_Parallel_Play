@@ -4226,9 +4226,12 @@ function drawLanes(c,t,dt){S.beacons_n=0; // silent air traffic at many depths, 
 function drawStreet(c,t,dt){ // cars on the streets far below (seen through the glass wall)
   if(!S.streetNext||t>S.streetNext){const bus=()=>Math.random()<.12;S.street.push({x:-420,y:748,d:1,v:rnd(40,70),bus:bus()},{x:WINS[0].w+420,y:770,d:-1,v:rnd(40,70),bus:bus()});S.streetNext=t+rnd(.25,.6);}
   S.street=S.street.filter(k=>k.x>-430&&k.x<WINS[0].w+430);
+  const PF=window.FPPerf&&FPPerf.on,LT={'rgba(255,240,210,.85)':[],'rgba(255,80,70,.8)':[]};   // (smoother frames, perf.js: each colour's lights filled together)
   for(const k of S.street){k.x+=k.d*(k.bus?.8:1)*k.v*dt;if(!seen(k.x,20))continue;const col=k.d>0?'rgba(255,240,210,.85)':'rgba(255,80,70,.8)';
     if(k.bus){c.fillStyle='rgba(20,24,36,.9)';c.fillRect(k.x-6,k.y-3,12,3.4);c.fillStyle='rgba(255,214,150,.55)';c.fillRect(k.x-5,k.y-2.4,10,1);}
-    dot(c,k.x+k.d*(k.bus?6:0),k.y,1.1,col);dot(c,k.x+k.d*(k.bus?6:0)-k.d*2.6,k.y+.2,1.1,col);}   // a pair of lights per car; buses are long and lit
+    if(PF){LT[col].push(k.x+k.d*(k.bus?6:0),k.y,k.x+k.d*(k.bus?6:0)-k.d*2.6,k.y+.2);continue;}
+    dot(c,k.x+k.d*(k.bus?6:0),k.y,1.1,col);dot(c,k.x+k.d*(k.bus?6:0)-k.d*2.6,k.y+.2,1.1,col);}
+  if(PF)for(const col in LT){const a=LT[col];if(!a.length)continue;c.fillStyle=col;c.beginPath();for(let i=0;i<a.length;i+=2){c.moveTo(a[i]+1.1,a[i+1]);c.arc(a[i],a[i+1],1.1,0,Math.PI*2);}c.fill();}   // a pair of lights per car; buses are long and lit
 }
 const SIGNS=[{x:soundX(-.65),y:430,text:'노래방',col:'#ff5fd2',size:26,p:P_MID},{x:soundX(0),y:520,text:'24시',col:'#61e3ff',size:30,p:P_NEAR},
              {x:1760,y:470,text:'PC방',col:'#9cff7a',size:22,p:P_MID}];
@@ -4604,11 +4607,15 @@ function beamRain(c,x,y,ex,ey,w0,w1,k,t,sc,col='225,235,255',flip){ // rain in a
     c.globalAlpha=ga*k*a;c.beginPath();c.moveTo(ax+nx*aw,ay+ny*aw);c.lineTo(bx+nx*bw,by+ny*bw);c.lineTo(bx-nx*bw,by-ny*bw);c.lineTo(ax-nx*aw,ay-ny*aw);c.closePath();c.fill();}},k,t,sc,col,flip);}
 function drawRain(c,t,dt){
   const gust=gustLevel(t),slant=.1+gust*.32;c.lineCap='round';
+  const PF=window.FPPerf&&FPPerf.on,B=PF?new Map():null;   // (smoother frames, perf.js: the drops of one shade stroked together)
   for(const d of S.rain){d.y+=d.sp*(1+gust*.4)*dt;d.x+=d.sp*slant*dt*.35;
     if(d.y>FLOOR){d.y=40;d.x=rnd(-60,WW);}if(d.x>WW+30)d.x-=WW+60;
     if(!seen(d.x,30)||(!d.near&&Math.random()>.85+gust*.15))continue;
-    c.strokeStyle=`rgba(170,195,235,${d.a*(d.near?1.3:1)*(1+gust*.6)})`;c.lineWidth=d.near?1.4:.9;
+    const al=d.a*(d.near?1.3:1)*(1+gust*.6);
+    if(PF){const k=(d.near?1000:0)+Math.round(al*256);let a=B.get(k);if(!a)B.set(k,a=[]);a.push(d.x,d.y,d.x-d.len*slant,d.y-d.len);continue;}
+    c.strokeStyle=`rgba(170,195,235,${al})`;c.lineWidth=d.near?1.4:.9;
     c.beginPath();c.moveTo(d.x,d.y);c.lineTo(d.x-d.len*slant,d.y-d.len);c.stroke();}
+  if(PF)for(const [k,a] of B){c.strokeStyle=`rgba(170,195,235,${(k%1000)/256})`;c.lineWidth=k>=1000?1.4:.9;c.beginPath();for(let i=0;i<a.length;i+=4){c.moveTo(a[i],a[i+1]);c.lineTo(a[i+2],a[i+3]);}c.stroke();}
 }
 
 
@@ -4962,7 +4969,7 @@ function drawLeds(c,t,pp){ // towers wrapped in slow LED patterns
     c.save();c.beginPath();c.rect(b.x,b.top,b.w,FLOOR-b.top);c.clip();c.globalCompositeOperation='lighter';
     const h=200+100*Math.sin(t*.05+L.ph),H=FLOOR-b.top,off=(t*22+L.ph*40)%80;   // greens, blues, violets and magentas: never PUREUM's gold
     c.fillStyle=`hsla(${(h+40)%360},90%,62%,.09)`;for(let y=b.top-80+off;y<FLOOR;y+=80){c.fillRect(b.x,y+12,b.w,56);c.fillRect(b.x,y+26,b.w,28);}
-    c.globalCompositeOperation='source-over';c.fillStyle='rgba(0,0,0,.35)';for(let y=b.top;y<FLOOR;y+=4)c.fillRect(b.x,y,b.w,1.2);   // the panel grid
+    c.globalCompositeOperation='source-over';c.fillStyle='rgba(0,0,0,.35)';if(window.FPPerf&&FPPerf.on){c.beginPath();for(let y=b.top;y<FLOOR;y+=4)c.rect(b.x,y,b.w,1.2);c.fill();}else for(let y=b.top;y<FLOOR;y+=4)c.fillRect(b.x,y,b.w,1.2);   // the panel grid
     c.restore();}}
 function drawHolos(c,t){ // logos turning on tower tops
   for(const H of HOLO){const b=H.b,cx=b.x+b.w/2,cy=b.top-34;if(!seen(cx,60))continue;const a=t*.7+H.ph,rx=Math.abs(Math.cos(a))*30+3;
@@ -5221,13 +5228,16 @@ function measure(){ // where the world sits in the viewport right now (follows t
   const k=Math.min(sr.width/WW,sr.height/VH);
   return{w:wr.width,h:wr.height,k,ox:sr.left-wr.left+(sr.width-WW*k)/2,oy:sr.top-wr.top+(sr.height-VH*k)/2};
 }
-function frame(){
+let PACE=null;
+function frame(){const w0=performance.now();if(frameBody()!==false&&window.FPPerf&&FPPerf.drew&&!S.paused)FPPerf.drew(performance.now()-w0,'lobby');}
+function frameBody(){
   requestAnimationFrame(frame);
-  if(!cv||S.paused)return;const pt=performance.now();if(reduced&&pt-lastDraw<1000)return;   // (paused: a close-up covers the lobby)
+  if(!cv||S.paused)return false;const pt=performance.now();if(reduced&&pt-lastDraw<1000)return false;   // (paused: a close-up covers the lobby)
   // at most 60 frames a second: on 90, 120 or 144 Hz screens the extra frames are skipped (an even 60 on average), which
   // halves the work there and looks the same for this scene
-  if(pt<nextDue-1)return;nextDue=Math.max(nextDue+1000/60,pt);lastDraw=pt;
-  const m=measure();if(!m.w||!m.h)return;
+  // (smoother frames, perf.js: every second or third refresh, evenly, instead of an uneven 60 on average)
+  if(window.FPPerf&&FPPerf.on){if(!PACE)PACE=FPPerf.pacer();if(!PACE(pt))return false;}else{if(pt<nextDue-1)return false;nextDue=Math.max(nextDue+1000/60,pt);}lastDraw=pt;
+  const m=measure();if(!m.w||!m.h)return false;
   const want=Math.round(m.w*dpr),wantH=Math.round(m.h*dpr);
   if(cv.width!==want||cv.height!==wantH){for(const c of [cv,fx]){c.width=want;c.height=wantH;}}
   scale=m.k;ox=m.ox;oy=m.oy;vx0=-ox/scale;vx1=(m.w-ox)/scale;
@@ -5928,6 +5938,7 @@ function step(dt){const sp=RM?20:1;
   if(!S.paneDrag&&!S.taking)S.paneLift=Math.max(0,S.paneLift-dt*30);}
 function frame(ts){requestAnimationFrame(frame);tNow=ts/1000;const dt=Math.min(.05,tNow-last||0);last=tNow;
   if(!vc.classList.contains('active')&&!vc.classList.contains('ride'))return;   // (only while it can be seen)
+  if(window.FPPerf&&FPPerf.on){const L=document.getElementById('lift');if(L&&!L.hidden&&L.classList.contains('lit')&&!L.classList.contains('atkit')&&!L.classList.contains('kit'))return;}   // (smoother frames, perf.js: not while the ride covers it)
   if(!isOpen()&&!isTaken()&&(S.lid>=1||S.taken))reset();   // a restart
   if(cv.width<2)size();
   step(dt);drawCity(tNow);
@@ -9366,15 +9377,18 @@ function dynItem(q,it,L,li,k,bk){const yTop=Y(it.hi,L.d),yBot=Y(it.lo,L.d);if(yB
 
 /* ---------- each frame ---------- */
 function frame(now){
-  if(!on)return;raf=requestAnimationFrame(frame);if(now-last<15.5)return;const dt=Math.min(.05,(now-last)/1000||.016);last=now;T+=dt;
+  if(!on)return;raf=requestAnimationFrame(frame);
+  const PF=window.FPPerf&&FPPerf.on;   // (smoother frames, perf.js: evenly paced on fast screens; otherwise at most one frame per 15.5 ms)
+  if(PF){if(now-last<1)return;if(!PACE)PACE=FPPerf.pacer();if(!PACE(now))return;}else if(now-last<15.5)return;   // (never a frame from before the clock started)
+  const dt=Math.min(.05,(now-last)/1000||.016);last=now;T+=dt;
   // the capsule: it eases toward its goal, never faster than vmax, accelerating and braking gently
   let lim=vmax;for(const [z0,z1,zv] of ZONES){if(alt<z1){const ahead=Math.max(0,z0-alt);lim=Math.min(lim,Math.sqrt(zv*zv+2*2.6*ahead));}}   // (braking ahead of a slow stretch)
-  ema+=(dt*1000-ema)*.05;if(LIGHT&&!LEAN&&!document.hidden){slowFor=ema>30?slowFor+dt:0;if(slowFor>3&&SHP()&&SHL()<3){slowFor=0;ema=20;FPSharp.step();}else if(slowFor>3){LEAN=true;window.FPLife&&FPLife.setLean&&FPLife.setLean(true);}}   // (watching the frame time)
+  ema+=(dt*1000-ema)*.05;if(LIGHT&&!LEAN&&!document.hidden){slowFor=ema>(PF?22:30)?slowFor+dt:0;if(slowFor>3&&SHP()&&SHL()<3){slowFor=0;ema=20;FPSharp.step();}else if(slowFor>3){LEAN=true;window.FPLife&&FPLife.setLean&&FPLife.setLean(true);}}   // (watching the frame time)
   const want=Math.max(0,Math.min(lim,Math.sqrt(2*2.6*Math.max(0,goal-alt))));vel+=Math.max(-3*dt,Math.min(3.5*dt,want-vel));alt=Math.min(alt+vel*dt,Math.max(alt,goal));   // (a fast capsule: quick to speed, braking smoothly onto its mark)
   HZ=.52-.3*sm(4,38,alt)*(1-sm(52,86,alt));
   if(TILT){const v=+TILT(alt,performance.now()/1000)||0;HZ-=v;}   // (review hook: a glance down, FPAscent.setTilt(fn), 29 Nov 2026)
   const fl=Math.floor(alt/FLOOR_M);if(fl!==lastFloor){lastFloor=fl;floorFn&&floorFn(vel);}
-  if(shown)render(dt);   // (nothing is drawn while the view is hidden: the kit open, or facing the doors)
+  if(shown){const w0=performance.now();render(dt);window.FPPerf&&FPPerf.drew(performance.now()-w0,'ride');}   // (nothing is drawn while the view is hidden: the kit open, or facing the doors)
 }
 /* ---------- the light-first style (in review): near things soft, light blooming ----------
    A camera focused on the city: the canyon's walls and what hangs in it a touch soft, what passes close to the glass softer
@@ -9392,8 +9406,8 @@ function layer(i,sc){if(!lay[i])lay[i]=document.createElement('canvas');const c=
   const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(sc,0,0,sc,0,0);return x;}
 let GRADE=null;   // (a review page can colour-grade the ride's passes: setGrade({base(g,canvas,V), layer(i,alt) -> a filter}))
 function comp(i){g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingQuality='high';const b=blurFor(i),gf=GRADE&&GRADE.layer?GRADE.layer(i,alt):'';if(b>.05||gf)g.filter=((gf||'')+(b>.05?` blur(${b.toFixed(2)}px)`:'')).trim();g.drawImage(lay[i],0,0,cv.width,cv.height);g.filter='none';g.restore();g.setTransform(dpr,0,0,dpr,0,0);}
-let blN=0;
-function bloom(){if(!bl)bl=document.createElement('canvas');const sw=Math.max(2,Math.ceil(cv.width/6)),sh=Math.max(2,Math.ceil(cv.height/6));let fresh=(blN++%3===0);if(bl.width!==sw||bl.height!==sh){bl.width=sw;bl.height=sh;fresh=true;}   // (the glow is refreshed every third frame: reading the frame back is the costly part, and the glow is soft)
+let blN=0,PACE=null;
+function bloom(){if(!bl)bl=document.createElement('canvas');const sw=Math.max(2,Math.ceil(cv.width/6)),sh=Math.max(2,Math.ceil(cv.height/6));let fresh=(blN++%3===0)||!!(window.FPPerf&&FPPerf.on);if(bl.width!==sw||bl.height!==sh){bl.width=sw;bl.height=sh;fresh=true;}   // (the glow is refreshed every third frame: reading the frame back is the costly part, and the glow is soft)
   const x=bl.getContext('2d');if(fresh){x.globalCompositeOperation='source-over';x.filter='blur(2px)';x.drawImage(cv,0,0,sw,sh);x.filter='none';x.globalCompositeOperation='multiply';x.drawImage(bl,0,0);x.globalCompositeOperation='source-over';}   // (squared: only the bright parts stay bright)
   g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighter';g.globalAlpha=FULL?.4:.32;g.drawImage(bl,0,0,cv.width,cv.height);g.restore();g.setTransform(dpr,0,0,dpr,0,0);}
 function skyOpts(part,dt){const S=H/732;return{part,W,H,S,cx:W/2,cy:H*HZ,camX:SKY_CAMX,yeye:SKY_YEYE,dAlt:alt-TOP,top:TOP,ppm,k:S*dpr,dpr,craft:sm(TOP-22,TOP-4,alt),dt};}   // (S: the skyline's glass, 732 units tall, fills the view at the top)
@@ -10495,6 +10509,16 @@ const mix=(A,B,u)=>A.map((p,i)=>[p[0]+(B[i][0]-p[0])*u,p[1]+(B[i][1]-p[1])*u]);
 const turnF=c=>Math.sign(c||1)*cl(Math.abs(c)*2.4,.28,1);   // (turning round: the body narrows through side-on instead of flipping)
 const paceDist=u=>{const r=((u%Math.PI)+Math.PI)%Math.PI;return 2*Math.floor(u/Math.PI)+(r<Math.PI/2?S(r):2-S(r));};   // (ground covered pacing to and fro)
 
+/* (smoother frames, perf.js: a figure's pass is one colour, so its shapes are gathered and filled once, and its limbs
+   stroked once for each line width, instead of a call for every part: the same pixels, a quarter of the calls) */
+function rec(c){let cur=null,fp=null,lw=1;const sp=new Map(),F=()=>fp||(fp=new Path2D());
+  return{get lineWidth(){return lw;},set lineWidth(v){lw=v;},set fillStyle(v){c.fillStyle=v;},set strokeStyle(v){c.strokeStyle=v;},set lineCap(v){c.lineCap=v;},set lineJoin(v){c.lineJoin=v;},
+    save(){c.save();},translate(x,y){c.translate(x,y);},beginPath(){cur=new Path2D();},moveTo(x,y){cur.moveTo(x,y);},lineTo(x,y){cur.lineTo(x,y);},
+    quadraticCurveTo(a,b,x,y){cur.quadraticCurveTo(a,b,x,y);},bezierCurveTo(a,b,d,e,x,y){cur.bezierCurveTo(a,b,d,e,x,y);},ellipse(...a){cur.ellipse(...a);},arc(...a){cur.arc(...a);},
+    roundRect(...a){cur.roundRect(...a);},rect(...a){cur.rect(...a);},closePath(){cur.closePath();},
+    fill(){F().addPath(cur);},stroke(){let p=sp.get(lw);if(!p)sp.set(lw,p=new Path2D());p.addPath(cur);},fillRect(x,y,w,h){F().rect(x,y,w,h);},
+    restore(){if(fp)c.fill(fp);for(const [w,p] of sp){c.lineWidth=w;c.stroke(p);}c.restore();}};}
+
 /* ---------- one person ----------
    x, y: the feet on screen; k: pixels a metre; o: the ride's options (walk, ph, face, rim, body, coat, hair, gown, arm, h,
    sit, hood) and this page's: look (a seed), bw (build), hs (head), stride, swing, bounce, lean, hat, trim, shoes, child */
@@ -10514,7 +10538,7 @@ function fig(q,x,y,k,o={},LM){
   const PL=(u,v)=>[x+u*bw*h*f,y-(v+bob)*h],P=(u,v)=>{const vv=v-drop;return[x+(u*bw+lean*Math.max(0,vv-.5))*h*f,y-(vv+bob+(vv>.45?br:0))*h];};
   const PH=(u,v)=>P(u*hs/bw+(1-hs/bw)*0,.93+(v-.93)*hs);   // (the head and hair, at their own size)
   const feet=[];let hand=null;
-  const draw=(fill,dx,dy,coatOnly)=>{q.save();q.translate(dx,dy);q.fillStyle=fill;q.strokeStyle=fill;q.lineCap='round';q.lineJoin='round';
+  const q0=q,draw=(fill,dx,dy,coatOnly,q=(window.FPPerf&&FPPerf.on&&pose!=='violin')?rec(q0):q0)=>{q.save();q.translate(dx,dy);q.fillStyle=fill;q.strokeStyle=fill;q.lineCap='round';q.lineJoin='round';
     // legs: thigh, knee, shin, a foot pointing the way it walks (or sitting: thighs forward, shins down)
     if(coatOnly);else if(sit)for(const s of [-1,1]){const hip=[s*.03,.27],kn=[.24+s*.02,.29],an=[.27+s*.02,.03];q.lineWidth=h*.075;q.beginPath();q.moveTo(...PL(...hip));q.lineTo(...PL(...kn));q.stroke();q.lineWidth=h*.058;q.beginPath();q.moveTo(...PL(...kn));q.lineTo(...PL(...an));q.stroke();q.beginPath();q.ellipse(...PL(an[0]+.03,.012),h*.05,h*.018,0,0,TAU);q.fill();}
     else if(out!=='gown')for(const [s,a,cc] of [[-1,sw,C(ph)],[1,sw2,-C(ph)]]){const hip=[s*.055,.5],th=a*amp,kn=[hip[0]+S(th)*.27,hip[1]-C(th)*.27],bend=SM?walk*amp*(.1+1.35*Math.max(0,cc)**2):Math.max(0,-a)*amp*1.45,sh=th-bend,an=[kn[0]+S(sh)*.25,kn[1]-C(sh)*.25];
@@ -11753,7 +11777,7 @@ function signoff(c,x,y,w,h,line,col,a){const u=w/100,bh=BAND(w),by=y+h-bh,cx=x+w
 // dark glass, and a breath of the ad's colour from inside it
 function glass(c,x,y,w,h,col,gx,gy,a){c.fillStyle='#07050c';c.fillRect(x,y,w,h);glow(c,x+w*gx,y+h*gy,Math.max(w,h)*.55,col,.22*a);}
 // the screen's own texture: fine scan lines, and a soft sheen down the glass
-function screen(c,x,y,w,h,t,a){c.fillStyle='rgba(0,0,0,.22)';for(let yy=y;yy<y+h;yy+=1.6)c.fillRect(x,yy,w,.5);
+function screen(c,x,y,w,h,t,a){c.fillStyle='rgba(0,0,0,.22)';if(window.FPPerf&&FPPerf.on){c.beginPath();for(let yy=y;yy<y+h;yy+=1.6)c.rect(x,yy,w,.5);c.fill();}else for(let yy=y;yy<y+h;yy+=1.6)c.fillRect(x,yy,w,.5);   // (smoother frames, perf.js: the scan lines filled together)
   const sy=y+((t*.12)%1.4-.2)*h,g=c.createLinearGradient(0,sy-30,0,sy+30);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,`rgba(255,255,255,${.035*a})`);g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(x,sy-30,w,60);}
 
 /* ---------- A NEW DAWN: the brand film ---------- */
@@ -12876,30 +12900,33 @@ function face(c,t,ti,y0,BOT,FLOOR){calls.face++;const st=STYLE[ti]||'homes',T0=n
   const f0=Math.max(0,Math.floor((ya-(y0+8))/16)),f1=Math.ceil((yb-(y0+8))/16);
   const busy=f=>.35+1.3*h3(ti+50,f,1)*h3(ti+60,Math.floor(f/5),2);   // some floors busier than others, in loose bands
   const flick=(a,b)=>{const v=h3(ti+90,a,b);if(v>.035)return 0;const per=18+v*600;return Math.floor(T0/per+v*7)%2;};   // a few switch on and off
+  // (smoother frames, perf.js: the same rectangles, gathered by colour and filled together, each pass in its own order:
+  // the slabs, then the mullions, then the windows, which never overlap one another)
+  const PF=window.FPPerf&&FPPerf.on,RB=PF?FPPerf.rects():null,R=PF?{fillStyle:'',fillRect(x,y,w,h){RB.add(this.fillStyle,x,y,w,h);},pass(){RB.flush(c);}}:{set fillStyle(v){c.fillStyle=v;},fillRect(x,y,w,h){c.fillRect(x,y,w,h);},pass(){}};
   if(st==='homes'){
-    c.fillStyle='rgba(150,170,220,.07)';for(let f=f0;f<=f1;f++)c.fillRect(t.x,y0+8+f*16,t.w,1);
-    c.fillStyle='rgba(150,170,220,.035)';for(let x=t.x+7;x<t.x+t.w;x+=14)c.fillRect(x,y0,1,BOT-y0);
+    R.fillStyle='rgba(150,170,220,.07)';for(let f=f0;f<=f1;f++)R.fillRect(t.x,y0+8+f*16,t.w,1);
+    R.fillStyle='rgba(150,170,220,.035)';for(let x=t.x+7;x<t.x+t.w;x+=14)R.fillRect(x,y0,1,BOT-y0);
     for(let f=f0;f<=f1;f++){const y=y0+12+f*16,p=.15*busy(f);for(let i=0,x=t.x+4;x<t.x+t.w-8;x+=14,i++){let v=h3(ti,i,f);const lit=(v<p)!==!!flick(i,f);if(!lit)continue;v=h3(ti+3,i,f);
-      if(v<.58){c.fillStyle='rgba(255,207,138,.32)';c.fillRect(x,y,8,7);}
-      else if(v<.74){c.fillStyle='rgba(255,196,120,.34)';c.fillRect(x,y,8,3);c.fillStyle='rgba(255,207,138,.13)';c.fillRect(x,y+3,8,4);}   // blinds half down
-      else if(v<.88){c.fillStyle='rgba(190,215,255,.26)';c.fillRect(x,y,8,7);}
-      else if(v<.95){const b=.18+.1*Math.sin(T0*(2+v*5)+i*f);c.fillStyle=`rgba(110,150,255,${b.toFixed(3)})`;c.fillRect(x,y,8,7);}   // a TV's blue
-      else{c.fillStyle='rgba(255,207,138,.12)';c.fillRect(x,y,8,7);}}}
-    return true;}
+      if(v<.58){R.fillStyle='rgba(255,207,138,.32)';R.fillRect(x,y,8,7);}
+      else if(v<.74){R.fillStyle='rgba(255,196,120,.34)';R.fillRect(x,y,8,3);R.fillStyle='rgba(255,207,138,.13)';R.fillRect(x,y+3,8,4);}   // blinds half down
+      else if(v<.88){R.fillStyle='rgba(190,215,255,.26)';R.fillRect(x,y,8,7);}
+      else if(v<.95){const b=.18+.1*Math.sin(T0*(2+v*5)+i*f);R.fillStyle=`rgba(110,150,255,${b.toFixed(3)})`;R.fillRect(x,y,8,7);}   // a TV's blue
+      else{R.fillStyle='rgba(255,207,138,.12)';R.fillRect(x,y,8,7);}}}
+    R.pass();return true;}
   if(st==='offices'){
-    for(let f=f0;f<=f1;f++){const y=y0+8+f*16;c.fillStyle='rgba(150,170,220,.06)';c.fillRect(t.x,y,t.w,1);c.fillStyle='rgba(150,170,220,.04)';c.fillRect(t.x,y+11,t.w,1);}   // slab and sill
-    c.fillStyle='rgba(4,5,9,.55)';for(let x=t.x+6;x<t.x+t.w;x+=7)c.fillRect(x,y0,1,BOT-y0);   // mullions, close set
+    for(let f=f0;f<=f1;f++){const y=y0+8+f*16;R.fillStyle='rgba(150,170,220,.06)';R.fillRect(t.x,y,t.w,1);R.fillStyle='rgba(150,170,220,.04)';R.fillRect(t.x,y+11,t.w,1);}   // slab and sill
+    R.fillStyle='rgba(4,5,9,.55)';for(let x=t.x+6;x<t.x+t.w;x+=7)R.fillRect(x,y0,1,BOT-y0);   // mullions, close set
     for(let f=f0;f<=f1;f++){const y=y0+10+f*16,full=h3(ti+5,f,9)<.05,p=full?1:.2*busy(f),n=Math.floor((t.w-8)/7);
       let i=0;while(i<n){const runLit=full||h3(ti,i,f)<p,len=full?n:1+Math.floor(h3(ti+1,i,f)*(runLit?6:4));
-        if(runLit!==!!flick(i,f)){const x=t.x+4+i*7,w=Math.min(len,n-i)*7-1;c.fillStyle=full?'rgba(215,232,255,.3)':h3(ti+2,i,f)<.8?'rgba(200,225,255,.22)':'rgba(255,214,160,.2)';c.fillRect(x,y,w,8);}
+        if(runLit!==!!flick(i,f)){const x=t.x+4+i*7,w=Math.min(len,n-i)*7-1;R.fillStyle=full?'rgba(215,232,255,.3)':h3(ti+2,i,f)<.8?'rgba(200,225,255,.22)':'rgba(255,214,160,.2)';R.fillRect(x,y,w,8);}
         i+=len;}}
-    return true;}
+    R.pass();return true;}
   // fins: vertical fins every 10 px, tall narrow slits between them, lit in short vertical runs (stairs and corridors)
-  c.fillStyle='rgba(170,185,225,.06)';for(let x=t.x+5;x<t.x+t.w;x+=10)c.fillRect(x,y0,2,BOT-y0);
-  c.fillStyle='rgba(150,170,220,.04)';for(let f=f0;f<=f1;f++)c.fillRect(t.x,y0+8+f*16,t.w,1);
+  R.fillStyle='rgba(170,185,225,.06)';for(let x=t.x+5;x<t.x+t.w;x+=10)R.fillRect(x,y0,2,BOT-y0);
+  R.fillStyle='rgba(150,170,220,.04)';for(let f=f0;f<=f1;f++)R.fillRect(t.x,y0+8+f*16,t.w,1);
   for(let f=f0;f<=f1;f++){const y=y0+10+f*16;for(let i=0,x=t.x+8;x<t.x+t.w-6;x+=10,i++){const col=h3(ti+8,i,0)<.12,v=h3(ti,i,f);const lit=(col?h3(ti+9,i,Math.floor(f/6))<.6:v<.13*busy(f))!==!!flick(i,f);
-    if(!lit)continue;c.fillStyle=col?'rgba(200,225,255,.24)':h3(ti+4,i,f)<.75?'rgba(255,207,138,.3)':'rgba(255,207,138,.14)';c.fillRect(x,y,4,12);}}
-  return true;}
+    if(!lit)continue;R.fillStyle=col?'rgba(200,225,255,.24)':h3(ti+4,i,f)<.75?'rgba(255,207,138,.3)':'rgba(255,207,138,.14)';R.fillRect(x,y,4,12);}}
+  R.pass();return true;}
 
 function set(o){Object.assign(on,o||{});SP&&SP.hooks&&SP.hooks({deck:on.pads?deck:null});window.FPShell&&FPShell.hooks&&FPShell.hooks({roof:on.pads?shellRoof:null});SK&&SK.set&&SK.set({nearFace:on.windows?face:null});}
 window.FPSurfaces={set,get on(){return Object.assign({},on);},calls:()=>Object.assign({},calls)};
@@ -12954,9 +12981,14 @@ window.FPPolish={parts,on,set(name,v){if(!parts[name])return;on[name]=!!v;R.clas
   function bloomOver(src){if(!src)return null;const o=document.createElement('canvas');o.className='pol-bloom';o.setAttribute('aria-hidden','true');src.after(o);
     const g=o.getContext('2d');if(!('filter' in g)){o.remove();return null;}const b={src,o,g,last:0};blooms.push(b);return b;}
   function tick(t){requestAnimationFrame(tick);if(!on.grade)return;
-    for(const b of blooms){if(t-b.last<33)continue;b.last=t;const s=b.src;if(!s.offsetWidth||!s.width)continue;
+    const PF=window.FPPerf&&FPPerf.on;   // (smoother frames, perf.js: refreshed with the picture, up to about 90 a second, instead of 30; the page measured twice a second, not every time)
+    for(const b of blooms){if(t-b.last<(PF?11:33))continue;b.last=t;const s=b.src;
+      if(PF){if(!b.box||t-b.boxT>500){b.box=[s.offsetWidth,s.offsetLeft,s.offsetTop,s.offsetHeight];b.boxT=t;const st=b.o.style;st.left=b.box[1]+'px';st.top=b.box[2]+'px';st.width=b.box[0]+'px';st.height=b.box[3]+'px';}
+        if(!b.box[0]||!s.width)continue;const w=Math.max(2,Math.round(s.width/4)),h=Math.max(2,Math.round(s.height/4));if(b.o.width!==w||b.o.height!==h){b.o.width=w;b.o.height=h;}}
+      else{if(!s.offsetWidth||!s.width)continue;
       const w=Math.max(2,Math.round(s.width/4)),h=Math.max(2,Math.round(s.height/4));if(b.o.width!==w||b.o.height!==h){b.o.width=w;b.o.height=h;}
-      const st=b.o.style;st.left=s.offsetLeft+'px';st.top=s.offsetTop+'px';st.width=s.offsetWidth+'px';st.height=s.offsetHeight+'px';
+      const st=b.o.style;st.left=s.offsetLeft+'px';st.top=s.offsetTop+'px';st.width=s.offsetWidth+'px';st.height=s.offsetHeight+'px';}
+      const w=b.o.width,h=b.o.height;
       b.g.clearRect(0,0,w,h);b.g.filter='brightness(.62) contrast(3.4) saturate(1.5) blur('+Math.max(2,w/160)+'px)';b.g.drawImage(s,0,0,w,h);b.g.filter='none';}}
   let started=false;
   parts.grade=v=>{if(A&&A.setGrade){if(v)A.setGrade(grade);else if(window.FPStyle)FPStyle.set(FPStyle.on);}
@@ -13547,10 +13579,17 @@ function kit(q,V){const {X,Y}=V,P=(x,a,d)=>[X(x,d),Y(a,d)];
 // a bright steel handrail on top, and a dark shoe along its foot. A..B are [x, d] on the floor at a.
 function rail(K,V,A,B,a,h=1.1){const {ppm}=V,q=K.q,k=ppm((A[1]+B[1])/2),len=Math.hypot(B[0]-A[0],B[1]-A[1]),at=u=>[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u];
   K.poly([[A[0],a,A[1]],[B[0],a,B[1]],[B[0],a+h,B[1]],[A[0],a+h,A[1]]],'rgba(170,200,235,.13)');   // the glass
-  const n=Math.max(1,Math.round(len/1.6));for(let i=0;i<n;i++){const u0=(i+.15)/n,u1=(i+.42)/n,p=at(u0),r=at(u1),p2=at(u0+.08/n),r2=at(u1+.08/n);   // its sheen
+  const n=Math.max(1,Math.round(len/1.6));
+  if(window.FPPerf&&FPPerf.on){   // (smoother frames, perf.js: only the panes and posts on screen, the sheens filled together and the posts stroked together)
+    const W=V.W||q.canvas.width,on=u=>{const p=at(u),x=V.X(p[0],p[1]);return x>-40&&x<W+40;};
+    q.fillStyle='rgba(225,238,255,.07)';q.beginPath();for(let i=0;i<n;i++){const u0=(i+.15)/n;if(!on(u0))continue;const u1=(i+.42)/n,p=at(u0),r=at(u1),p2=at(u0+.08/n),r2=at(u1+.08/n);
+      [[p[0],a+.1,p[1]],[r[0],a+.1,r[1]],[r2[0],a+h-.1,r2[1]],[p2[0],a+h-.1,p2[1]]].forEach(([x,y,d],j)=>{const P=K.P(x,y,d);j?q.lineTo(P[0],P[1]):q.moveTo(P[0],P[1]);});q.closePath();}q.fill();
+    K.line([A[0],a+.04,A[1]],[B[0],a+.04,B[1]],'#25242b',Math.max(1,k*.08));
+    q.strokeStyle='#8f8c97';q.lineWidth=Math.max(1,k*.045);q.beginPath();for(let i=0;i<=n;i++){if(!on(i/n))continue;const p=at(i/n),b=K.P(p[0],a,p[1]),t=K.P(p[0],a+h,p[1]);q.moveTo(b[0],b[1]);q.lineTo(t[0],t[1]);}q.stroke();}
+  else{for(let i=0;i<n;i++){const u0=(i+.15)/n,u1=(i+.42)/n,p=at(u0),r=at(u1),p2=at(u0+.08/n),r2=at(u1+.08/n);   // its sheen
     K.poly([[p[0],a+.1,p[1]],[r[0],a+.1,r[1]],[r2[0],a+h-.1,r2[1]],[p2[0],a+h-.1,p2[1]]],'rgba(225,238,255,.07)');}
   K.line([A[0],a+.04,A[1]],[B[0],a+.04,B[1]],'#25242b',Math.max(1,k*.08));   // its shoe
-  for(let i=0;i<=n;i++){const p=at(i/n);K.line([p[0],a,p[1]],[p[0],a+h,p[1]],'#8f8c97',Math.max(1,k*.045));}   // its posts
+  for(let i=0;i<=n;i++){const p=at(i/n);K.line([p[0],a,p[1]],[p[0],a+h,p[1]],'#8f8c97',Math.max(1,k*.045));}}   // its posts
   K.line([A[0],a+h-.05,A[1]],[B[0],a+h-.05,B[1]],'#55525c',Math.max(1,k*.05));K.line([A[0],a+h,A[1]],[B[0],a+h,B[1]],'#dcd8e0',Math.max(1.2,k*.06));}   // its handrail
 const railX=(K,V,x,d0,d1,a,h)=>rail(K,V,[x,d0],[x,d1],a,h),railD=(K,V,d,x0,x1,a,h)=>rail(K,V,[x0,d],[x1,d],a,h);
 /* a solid slab, like the towers' own floors: an opaque stone deck on top (paler toward you, with its paving joints), an
@@ -13711,6 +13750,47 @@ window.FPDepth={set,get on(){return on;},calls:()=>Object.assign({},calls)};
 
 </script>
 <script>
+/* False Parallel scene · penthouse / Room 1: smoother frames (review module, 18 Dec 2026; the owner: "the game is laggy on a
+   computer with a GTX 3080 GPU ... I'd like at least consistent 60 FPS"). Nothing is drawn differently; the same picture is
+   made with less work, and frames are paced evenly. Each module that has a faster way checks FPPerf.on at the moment it
+   draws (inert until FPPerf.set(true)), so the review page's New / As now switch flips them all at once:
+   - pacing (ascent.js, skyline.js): on screens faster than 60 Hz the ride and the lobby draw every second (or third...)
+     refresh, evenly, so 144 Hz gives a steady 72 frames a second instead of 48 (the ride) or an uneven 60 (the lobby);
+     on a 60 Hz screen every refresh is drawn, as before. The ride's step-down for a slow machine is judged against that
+     frame rate instead of 30 a second, so a machine stuck at 35 to 45 frames a second steps down instead of staying there.
+   - the glow (ascent.js, polish.js): both blooms are refreshed with every frame (they were at 20 and 30 a second, so bright
+     light lagged behind the moving picture), and the lobby's bloom no longer measures the page every time.
+   - nothing drawn unseen (kit.js): the case scene stops drawing while the ride covers it.
+   - fewer calls for the same pixels (skyline.js, skyline-boards.js, surfaces.js, depth.js, ascent-people.js): rows of
+     same-coloured shapes that never overlap (the screens' scan lines, the panel grids, the towers' windows, car lights,
+     railing posts, the figures' limbs) are filled together in one call instead of one call each; railings are drawn
+     only where they are on screen. The pixels are the same.
+   FPPerf.meter(el) shows frames a second and frame times in el (the review page). */
+(()=>{
+let on=false;
+window.FPPerf={get on(){return on;},set(v){on=!!v;},
+  // pacing: how many screen refreshes to each drawn frame, for at least 60 a second, evenly spaced
+  pacer(){let ri=16.7,lastRaw=0,tick=0;return now=>{const d=now-lastRaw;lastRaw=now;if(d>0&&d<40)ri+=(d-ri)*.08;tick++;const div=Math.max(1,Math.floor((1000/60+.75)/ri));return tick%div===0;};},
+  // a batch of same-coloured rectangles, filled together (exactly the same pixels as one fillRect each, as long as
+  // rectangles of one colour do not overlap)
+  rects(){const m=new Map();return{add(col,x,y,w,h){let a=m.get(col);if(!a)m.set(col,a=[]);a.push(x,y,w,h);},
+    flush(c){for(const [col,a] of m){c.fillStyle=col;c.beginPath();for(let i=0;i<a.length;i+=4)c.rect(a[i],a[i+1],a[i+2],a[i+3]);c.fill();}m.clear();}};},
+  // the meter: the frames actually drawn a second by the scene on screen (the ride or the lobby: each calls drew(ms, who)
+  // when it draws, in both modes), the slowest 1% of them, the screen's own refresh rate, and the time the scene's code
+  // takes to draw one frame (the main thread's share; the graphics card's share is what is left of the frame)
+  drew(ms,who){const t=performance.now(),D=DR[who]||(DR[who]={ts:[],work:[],last:0});if(D.last)D.ts.push(t-D.last);D.last=t;D.work.push(ms);if(D.ts.length>240)D.ts.shift();if(D.work.length>120)D.work.shift();},
+  meter(el){const hz=[];let last=0;const f=t=>{requestAnimationFrame(f);if(last)hz.push(t-last);last=t;if(hz.length>120)hz.shift();};requestAnimationFrame(f);
+    const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+    setInterval(()=>{const now=performance.now();let who=null;for(const k in DR)if(now-DR[k].last<400&&(!who||DR[k].last>DR[who].last))who=k;
+      const R=hz.length?1000/avg(hz):0;if(!who||DR[who].ts.length<10){el.textContent=`screen ${R.toFixed(0)} Hz`;return;}
+      const D=DR[who],s=[...D.ts].sort((a,b)=>a-b),p99=s[Math.floor(s.length*.99)];
+      el.textContent=`${who}: ${(1000/avg(D.ts)).toFixed(0)} fps · 1% low ${(1000/p99).toFixed(0)} · draws in ${avg(D.work).toFixed(1)} ms · screen ${R.toFixed(0)} Hz`;},500);}
+};
+const DR={};
+})();
+
+</script>
+<script>
 /* False Parallel · the approved features, switched on (28 Nov 2026; the owner approved the three review pages, "Go ahead with
    1, 2 and 3", and chose -24 LUFS, the lock you look under, The Watcher's old touch left unexplained, and the title line
    "A Bleach Production"). Each part keeps its own module and its own switch; this file only turns them on in the game.
@@ -13723,7 +13803,9 @@ window.FPDepth={set,get on(){return on;},calls:()=>Object.assign({},calls)};
    - The flock caught in the glitch, with the drones in its holes (flock-glitch.js), and the sky park's life (skypark-life.js):
      the landing, the car lowered out of sight, the coupé leaving, the pool, the glance down (approved 12 Dec 2026, "Approved.").
    - The set pieces in depth (depth.js; approved 12 Dec 2026): the garden, the pools, the gallery, the sky lounge, the woman's
-     terrace and the market's bridges as rooms and terraces with solid floors and railings, seen from below and above. */
+     terrace and the market's bridges as rooms and terraces with solid floors and railings, seen from below and above.
+   - Smoother frames (perf.js; approved 21 Dec 2026, "Push the fixes"): even pacing on fast screens, the blooms with every
+     frame, nothing drawn unseen, an earlier step-down on a slow machine, same-coloured shapes filled together. */
 (()=>{const w=window;
   try{w.FPAudio&&w.FPAudio.setLoudness&&w.FPAudio.setLoudness('console');}catch(e){}
   w.FPGuideQuiet&&w.FPGuideQuiet.set(true);
@@ -13734,6 +13816,7 @@ window.FPDepth={set,get on(){return on;},calls:()=>Object.assign({},calls)};
   w.FPFlockGlitch&&w.FPFlockGlitch.set({flock:true,drones:true});
   w.FPSkyLife&&w.FPSkyLife.set(true);
   w.FPDepth&&w.FPDepth.set(true);
+  w.FPPerf&&w.FPPerf.set(true);
 })();
 
 </script>
